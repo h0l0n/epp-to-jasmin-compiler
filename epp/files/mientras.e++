@@ -1,0 +1,6 @@
+# bucle mientras
+a > b ???
+mientras ->
+    mostrar a;P
+    mostrar b;P
+terminar

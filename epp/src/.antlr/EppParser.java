@@ -1,4 +1,4 @@
-// Generated from d:/Dani/UAH/Cuarto/Compiladores/PL3/epp/src/EppParser.g4 by ANTLR 4.13.1
+// Generated from d:/Dani/UAH/Cuarto/Compiladores/PL3/epp/src/eppParser.g4 by ANTLR 4.13.1
 import org.antlr.v4.runtime.atn.*;
 import org.antlr.v4.runtime.dfa.DFA;
 import org.antlr.v4.runtime.*;
@@ -9,7 +9,7 @@ import java.util.Iterator;
 import java.util.ArrayList;
 
 @SuppressWarnings({"all", "warnings", "unchecked", "unused", "cast", "CheckReturnValue"})
-public class EppParser extends Parser {
+public class eppParser extends Parser {
 	static { RuntimeMetaData.checkVersion("4.13.1", RuntimeMetaData.VERSION); }
 
 	protected static final DFA[] _decisionToDFA;
@@ -20,22 +20,22 @@ public class EppParser extends Parser {
 		INI_BLOQUE=7, FIN_BLOQUE=8, DEVOLVER=9, INI_LISTA=10, FIN_LISTA=11, ASIGNAR=12, 
 		MOSTRAR=13, SI=14, NO=15, MIENTRAS=16, PARA=17, MAS=18, MENOS=19, MULT=20, 
 		DIV=21, MAYOR=22, MENOR=23, IGUAL=24, DISTINTO=25, ID=26, HEXADECIMAL=27, 
-		FLOTANTE=28, ENTERO=29, CADENA=30, BOOLEANO=31, ESPACIOS=32, COMENTARIO_LINEA=33;
+		FLOTANTE=28, ENTERO=29, CADENA=30, BOOLEANO=31, ESPACIOS=32, COMENTARIO_LINEA=33, 
+		LIZQ=34, LDER=35;
 	public static final int
 		RULE_programa = 0, RULE_bloque = 1, RULE_instruccion = 2, RULE_instruccion_simple = 3, 
 		RULE_instruccion_bloque = 4, RULE_sentencia = 5, RULE_declaracion_simple = 6, 
 		RULE_declaracion_funcion = 7, RULE_asignacion_valor = 8, RULE_asignacion_funcion = 9, 
 		RULE_condicional = 10, RULE_mientras = 11, RULE_para = 12, RULE_impresion = 13, 
 		RULE_funcion = 14, RULE_devolver = 15, RULE_comparacion = 16, RULE_expresion = 17, 
-		RULE_termino = 18, RULE_factor = 19, RULE_lista_arit = 20, RULE_valor_arit = 21, 
-		RULE_literal = 22;
+		RULE_termino = 18, RULE_factor = 19, RULE_valor = 20, RULE_literal = 21;
 	private static String[] makeRuleNames() {
 		return new String[] {
 			"programa", "bloque", "instruccion", "instruccion_simple", "instruccion_bloque", 
 			"sentencia", "declaracion_simple", "declaracion_funcion", "asignacion_valor", 
 			"asignacion_funcion", "condicional", "mientras", "para", "impresion", 
 			"funcion", "devolver", "comparacion", "expresion", "termino", "factor", 
-			"lista_arit", "valor_arit", "literal"
+			"valor", "literal"
 		};
 	}
 	public static final String[] ruleNames = makeRuleNames();
@@ -55,7 +55,8 @@ public class EppParser extends Parser {
 			"COMMA", "INI_BLOQUE", "FIN_BLOQUE", "DEVOLVER", "INI_LISTA", "FIN_LISTA", 
 			"ASIGNAR", "MOSTRAR", "SI", "NO", "MIENTRAS", "PARA", "MAS", "MENOS", 
 			"MULT", "DIV", "MAYOR", "MENOR", "IGUAL", "DISTINTO", "ID", "HEXADECIMAL", 
-			"FLOTANTE", "ENTERO", "CADENA", "BOOLEANO", "ESPACIOS", "COMENTARIO_LINEA"
+			"FLOTANTE", "ENTERO", "CADENA", "BOOLEANO", "ESPACIOS", "COMENTARIO_LINEA", 
+			"LIZQ", "LDER"
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
@@ -93,7 +94,7 @@ public class EppParser extends Parser {
 	}
 
 	@Override
-	public String getGrammarFileName() { return "EppParser.g4"; }
+	public String getGrammarFileName() { return "eppParser.g4"; }
 
 	@Override
 	public String[] getRuleNames() { return ruleNames; }
@@ -104,14 +105,14 @@ public class EppParser extends Parser {
 	@Override
 	public ATN getATN() { return _ATN; }
 
-	public EppParser(TokenStream input) {
+	public eppParser(TokenStream input) {
 		super(input);
 		_interp = new ParserATNSimulator(this,_ATN,_decisionToDFA,_sharedContextCache);
 	}
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class ProgramaContext extends ParserRuleContext {
-		public TerminalNode EOF() { return getToken(EppParser.EOF, 0); }
+		public TerminalNode EOF() { return getToken(eppParser.EOF, 0); }
 		public List<InstruccionContext> instruccion() {
 			return getRuleContexts(InstruccionContext.class);
 		}
@@ -131,21 +132,21 @@ public class EppParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(49);
+			setState(47);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
-			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 3154260496L) != 0)) {
+			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 4093784592L) != 0)) {
 				{
 				{
-				setState(46);
+				setState(44);
 				instruccion();
 				}
 				}
-				setState(51);
+				setState(49);
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			}
-			setState(52);
+			setState(50);
 			match(EOF);
 			}
 		}
@@ -162,8 +163,8 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class BloqueContext extends ParserRuleContext {
-		public TerminalNode INI_BLOQUE() { return getToken(EppParser.INI_BLOQUE, 0); }
-		public TerminalNode FIN_BLOQUE() { return getToken(EppParser.FIN_BLOQUE, 0); }
+		public TerminalNode INI_BLOQUE() { return getToken(eppParser.INI_BLOQUE, 0); }
+		public TerminalNode FIN_BLOQUE() { return getToken(eppParser.FIN_BLOQUE, 0); }
 		public List<InstruccionContext> instruccion() {
 			return getRuleContexts(InstruccionContext.class);
 		}
@@ -183,23 +184,23 @@ public class EppParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(54);
+			setState(52);
 			match(INI_BLOQUE);
-			setState(58);
+			setState(56);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
-			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 3154260496L) != 0)) {
+			while ((((_la) & ~0x3f) == 0 && ((1L << _la) & 4093784592L) != 0)) {
 				{
 				{
-				setState(55);
+				setState(53);
 				instruccion();
 				}
 				}
-				setState(60);
+				setState(58);
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 			}
-			setState(61);
+			setState(59);
 			match(FIN_BLOQUE);
 			}
 		}
@@ -232,20 +233,20 @@ public class EppParser extends Parser {
 		InstruccionContext _localctx = new InstruccionContext(_ctx, getState());
 		enterRule(_localctx, 4, RULE_instruccion);
 		try {
-			setState(65);
+			setState(63);
 			_errHandler.sync(this);
 			switch ( getInterpreter().adaptivePredict(_input,2,_ctx) ) {
 			case 1:
 				enterOuterAlt(_localctx, 1);
 				{
-				setState(63);
+				setState(61);
 				instruccion_simple();
 				}
 				break;
 			case 2:
 				enterOuterAlt(_localctx, 2);
 				{
-				setState(64);
+				setState(62);
 				instruccion_bloque();
 				}
 				break;
@@ -264,7 +265,7 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class Instruccion_simpleContext extends ParserRuleContext {
-		public TerminalNode FIN_INSTR() { return getToken(EppParser.FIN_INSTR, 0); }
+		public TerminalNode FIN_INSTR() { return getToken(eppParser.FIN_INSTR, 0); }
 		public Declaracion_simpleContext declaracion_simple() {
 			return getRuleContext(Declaracion_simpleContext.class,0);
 		}
@@ -283,31 +284,31 @@ public class EppParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(69);
+			setState(67);
 			_errHandler.sync(this);
 			switch (_input.LA(1)) {
 			case ASIGNAR:
 				{
-				setState(67);
+				setState(65);
 				declaracion_simple();
 				}
 				break;
 			case DEVOLVER:
 			case MOSTRAR:
 			case ID:
-			case HEXADECIMAL:
 			case FLOTANTE:
 			case ENTERO:
+			case CADENA:
 			case BOOLEANO:
 				{
-				setState(68);
+				setState(66);
 				sentencia();
 				}
 				break;
 			default:
 				throw new NoViableAltException(this);
 			}
-			setState(71);
+			setState(69);
 			match(FIN_INSTR);
 			}
 		}
@@ -346,34 +347,34 @@ public class EppParser extends Parser {
 		Instruccion_bloqueContext _localctx = new Instruccion_bloqueContext(_ctx, getState());
 		enterRule(_localctx, 8, RULE_instruccion_bloque);
 		try {
-			setState(77);
+			setState(75);
 			_errHandler.sync(this);
 			switch ( getInterpreter().adaptivePredict(_input,4,_ctx) ) {
 			case 1:
 				enterOuterAlt(_localctx, 1);
 				{
-				setState(73);
+				setState(71);
 				condicional();
 				}
 				break;
 			case 2:
 				enterOuterAlt(_localctx, 2);
 				{
-				setState(74);
+				setState(72);
 				declaracion_funcion();
 				}
 				break;
 			case 3:
 				enterOuterAlt(_localctx, 3);
 				{
-				setState(75);
+				setState(73);
 				mientras();
 				}
 				break;
 			case 4:
 				enterOuterAlt(_localctx, 4);
 				{
-				setState(76);
+				setState(74);
 				para();
 				}
 				break;
@@ -414,34 +415,34 @@ public class EppParser extends Parser {
 		SentenciaContext _localctx = new SentenciaContext(_ctx, getState());
 		enterRule(_localctx, 10, RULE_sentencia);
 		try {
-			setState(83);
+			setState(81);
 			_errHandler.sync(this);
 			switch ( getInterpreter().adaptivePredict(_input,5,_ctx) ) {
 			case 1:
 				enterOuterAlt(_localctx, 1);
 				{
-				setState(79);
+				setState(77);
 				asignacion_valor();
 				}
 				break;
 			case 2:
 				enterOuterAlt(_localctx, 2);
 				{
-				setState(80);
+				setState(78);
 				devolver();
 				}
 				break;
 			case 3:
 				enterOuterAlt(_localctx, 3);
 				{
-				setState(81);
+				setState(79);
 				funcion();
 				}
 				break;
 			case 4:
 				enterOuterAlt(_localctx, 4);
 				{
-				setState(82);
+				setState(80);
 				impresion();
 				}
 				break;
@@ -460,7 +461,7 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class Declaracion_simpleContext extends ParserRuleContext {
-		public TerminalNode ASIGNAR() { return getToken(EppParser.ASIGNAR, 0); }
+		public TerminalNode ASIGNAR() { return getToken(eppParser.ASIGNAR, 0); }
 		public Asignacion_valorContext asignacion_valor() {
 			return getRuleContext(Asignacion_valorContext.class,0);
 		}
@@ -476,9 +477,9 @@ public class EppParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(85);
+			setState(83);
 			match(ASIGNAR);
-			setState(86);
+			setState(84);
 			asignacion_valor();
 			}
 		}
@@ -495,7 +496,7 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class Declaracion_funcionContext extends ParserRuleContext {
-		public TerminalNode ASIGNAR() { return getToken(EppParser.ASIGNAR, 0); }
+		public TerminalNode ASIGNAR() { return getToken(eppParser.ASIGNAR, 0); }
 		public Asignacion_funcionContext asignacion_funcion() {
 			return getRuleContext(Asignacion_funcionContext.class,0);
 		}
@@ -511,9 +512,9 @@ public class EppParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(88);
+			setState(86);
 			match(ASIGNAR);
-			setState(89);
+			setState(87);
 			asignacion_funcion();
 			}
 		}
@@ -530,10 +531,10 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class Asignacion_valorContext extends ParserRuleContext {
-		public Valor_aritContext valor_arit() {
-			return getRuleContext(Valor_aritContext.class,0);
+		public ValorContext valor() {
+			return getRuleContext(ValorContext.class,0);
 		}
-		public TerminalNode IGUAL_ASIG() { return getToken(EppParser.IGUAL_ASIG, 0); }
+		public TerminalNode IGUAL_ASIG() { return getToken(eppParser.IGUAL_ASIG, 0); }
 		public ExpresionContext expresion() {
 			return getRuleContext(ExpresionContext.class,0);
 		}
@@ -549,11 +550,11 @@ public class EppParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(91);
-			valor_arit();
-			setState(92);
+			setState(89);
+			valor();
+			setState(90);
 			match(IGUAL_ASIG);
-			setState(93);
+			setState(91);
 			expresion(0);
 			}
 		}
@@ -570,9 +571,9 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class Asignacion_funcionContext extends ParserRuleContext {
-		public TerminalNode ID() { return getToken(EppParser.ID, 0); }
-		public TerminalNode PAR_IZQ() { return getToken(EppParser.PAR_IZQ, 0); }
-		public TerminalNode PAR_DER() { return getToken(EppParser.PAR_DER, 0); }
+		public TerminalNode ID() { return getToken(eppParser.ID, 0); }
+		public TerminalNode PAR_IZQ() { return getToken(eppParser.PAR_IZQ, 0); }
+		public TerminalNode PAR_DER() { return getToken(eppParser.PAR_DER, 0); }
 		public BloqueContext bloque() {
 			return getRuleContext(BloqueContext.class,0);
 		}
@@ -582,9 +583,9 @@ public class EppParser extends Parser {
 		public ExpresionContext expresion(int i) {
 			return getRuleContext(ExpresionContext.class,i);
 		}
-		public List<TerminalNode> COMMA() { return getTokens(EppParser.COMMA); }
+		public List<TerminalNode> COMMA() { return getTokens(eppParser.COMMA); }
 		public TerminalNode COMMA(int i) {
-			return getToken(EppParser.COMMA, i);
+			return getToken(eppParser.COMMA, i);
 		}
 		public Asignacion_funcionContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
@@ -599,39 +600,39 @@ public class EppParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(95);
+			setState(93);
 			match(ID);
-			setState(96);
+			setState(94);
 			match(PAR_IZQ);
-			setState(105);
+			setState(103);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
-			if ((((_la) & ~0x3f) == 0 && ((1L << _la) & 3154116624L) != 0)) {
+			if ((((_la) & ~0x3f) == 0 && ((1L << _la) & 4093640720L) != 0)) {
 				{
-				setState(97);
+				setState(95);
 				expresion(0);
-				setState(102);
+				setState(100);
 				_errHandler.sync(this);
 				_la = _input.LA(1);
 				while (_la==COMMA) {
 					{
 					{
-					setState(98);
+					setState(96);
 					match(COMMA);
-					setState(99);
+					setState(97);
 					expresion(0);
 					}
 					}
-					setState(104);
+					setState(102);
 					_errHandler.sync(this);
 					_la = _input.LA(1);
 				}
 				}
 			}
 
-			setState(107);
+			setState(105);
 			match(PAR_DER);
-			setState(108);
+			setState(106);
 			bloque();
 			}
 		}
@@ -648,8 +649,8 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class CondicionalContext extends ParserRuleContext {
-		public TerminalNode MARCA_COND() { return getToken(EppParser.MARCA_COND, 0); }
-		public TerminalNode SI() { return getToken(EppParser.SI, 0); }
+		public TerminalNode MARCA_COND() { return getToken(eppParser.MARCA_COND, 0); }
+		public TerminalNode SI() { return getToken(eppParser.SI, 0); }
 		public List<BloqueContext> bloque() {
 			return getRuleContexts(BloqueContext.class);
 		}
@@ -659,8 +660,8 @@ public class EppParser extends Parser {
 		public ComparacionContext comparacion() {
 			return getRuleContext(ComparacionContext.class,0);
 		}
-		public TerminalNode BOOLEANO() { return getToken(EppParser.BOOLEANO, 0); }
-		public TerminalNode NO() { return getToken(EppParser.NO, 0); }
+		public TerminalNode BOOLEANO() { return getToken(eppParser.BOOLEANO, 0); }
+		public TerminalNode NO() { return getToken(eppParser.NO, 0); }
 		public CondicionalContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -674,36 +675,36 @@ public class EppParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(112);
+			setState(110);
 			_errHandler.sync(this);
 			switch ( getInterpreter().adaptivePredict(_input,8,_ctx) ) {
 			case 1:
 				{
-				setState(110);
+				setState(108);
 				comparacion();
 				}
 				break;
 			case 2:
 				{
-				setState(111);
+				setState(109);
 				match(BOOLEANO);
 				}
 				break;
 			}
-			setState(114);
+			setState(112);
 			match(MARCA_COND);
-			setState(115);
+			setState(113);
 			match(SI);
-			setState(116);
+			setState(114);
 			bloque();
-			setState(119);
+			setState(117);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
 			if (_la==NO) {
 				{
-				setState(117);
+				setState(115);
 				match(NO);
-				setState(118);
+				setState(116);
 				bloque();
 				}
 			}
@@ -723,15 +724,15 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class MientrasContext extends ParserRuleContext {
-		public TerminalNode MARCA_COND() { return getToken(EppParser.MARCA_COND, 0); }
-		public TerminalNode MIENTRAS() { return getToken(EppParser.MIENTRAS, 0); }
+		public TerminalNode MARCA_COND() { return getToken(eppParser.MARCA_COND, 0); }
+		public TerminalNode MIENTRAS() { return getToken(eppParser.MIENTRAS, 0); }
 		public BloqueContext bloque() {
 			return getRuleContext(BloqueContext.class,0);
 		}
 		public ComparacionContext comparacion() {
 			return getRuleContext(ComparacionContext.class,0);
 		}
-		public TerminalNode BOOLEANO() { return getToken(EppParser.BOOLEANO, 0); }
+		public TerminalNode BOOLEANO() { return getToken(eppParser.BOOLEANO, 0); }
 		public MientrasContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -744,27 +745,27 @@ public class EppParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(123);
+			setState(121);
 			_errHandler.sync(this);
 			switch ( getInterpreter().adaptivePredict(_input,10,_ctx) ) {
 			case 1:
 				{
-				setState(121);
+				setState(119);
 				comparacion();
 				}
 				break;
 			case 2:
 				{
-				setState(122);
+				setState(120);
 				match(BOOLEANO);
 				}
 				break;
 			}
-			setState(125);
+			setState(123);
 			match(MARCA_COND);
-			setState(126);
+			setState(124);
 			match(MIENTRAS);
-			setState(127);
+			setState(125);
 			bloque();
 			}
 		}
@@ -781,13 +782,14 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class ParaContext extends ParserRuleContext {
-		public TerminalNode PARA() { return getToken(EppParser.PARA, 0); }
+		public TerminalNode PARA() { return getToken(eppParser.PARA, 0); }
+		public TerminalNode LIZQ() { return getToken(eppParser.LIZQ, 0); }
 		public Declaracion_simpleContext declaracion_simple() {
 			return getRuleContext(Declaracion_simpleContext.class,0);
 		}
-		public List<TerminalNode> COMMA() { return getTokens(EppParser.COMMA); }
+		public List<TerminalNode> COMMA() { return getTokens(eppParser.COMMA); }
 		public TerminalNode COMMA(int i) {
-			return getToken(EppParser.COMMA, i);
+			return getToken(eppParser.COMMA, i);
 		}
 		public ComparacionContext comparacion() {
 			return getRuleContext(ComparacionContext.class,0);
@@ -795,6 +797,7 @@ public class EppParser extends Parser {
 		public ExpresionContext expresion() {
 			return getRuleContext(ExpresionContext.class,0);
 		}
+		public TerminalNode LDER() { return getToken(eppParser.LDER, 0); }
 		public BloqueContext bloque() {
 			return getRuleContext(BloqueContext.class,0);
 		}
@@ -810,18 +813,22 @@ public class EppParser extends Parser {
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(129);
+			setState(127);
 			match(PARA);
-			setState(130);
+			setState(128);
+			match(LIZQ);
+			setState(129);
 			declaracion_simple();
+			setState(130);
+			match(COMMA);
 			setState(131);
-			match(COMMA);
-			setState(132);
 			comparacion();
-			setState(133);
+			setState(132);
 			match(COMMA);
-			setState(134);
+			setState(133);
 			expresion(0);
+			setState(134);
+			match(LDER);
 			setState(135);
 			bloque();
 			}
@@ -839,7 +846,7 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class ImpresionContext extends ParserRuleContext {
-		public TerminalNode MOSTRAR() { return getToken(EppParser.MOSTRAR, 0); }
+		public TerminalNode MOSTRAR() { return getToken(eppParser.MOSTRAR, 0); }
 		public ExpresionContext expresion() {
 			return getRuleContext(ExpresionContext.class,0);
 		}
@@ -874,18 +881,18 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class FuncionContext extends ParserRuleContext {
-		public TerminalNode ID() { return getToken(EppParser.ID, 0); }
-		public TerminalNode PAR_IZQ() { return getToken(EppParser.PAR_IZQ, 0); }
-		public TerminalNode PAR_DER() { return getToken(EppParser.PAR_DER, 0); }
+		public TerminalNode ID() { return getToken(eppParser.ID, 0); }
+		public TerminalNode PAR_IZQ() { return getToken(eppParser.PAR_IZQ, 0); }
+		public TerminalNode PAR_DER() { return getToken(eppParser.PAR_DER, 0); }
 		public List<ExpresionContext> expresion() {
 			return getRuleContexts(ExpresionContext.class);
 		}
 		public ExpresionContext expresion(int i) {
 			return getRuleContext(ExpresionContext.class,i);
 		}
-		public List<TerminalNode> COMMA() { return getTokens(EppParser.COMMA); }
+		public List<TerminalNode> COMMA() { return getTokens(eppParser.COMMA); }
 		public TerminalNode COMMA(int i) {
-			return getToken(EppParser.COMMA, i);
+			return getToken(eppParser.COMMA, i);
 		}
 		public FuncionContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
@@ -907,7 +914,7 @@ public class EppParser extends Parser {
 			setState(150);
 			_errHandler.sync(this);
 			_la = _input.LA(1);
-			if ((((_la) & ~0x3f) == 0 && ((1L << _la) & 3154116624L) != 0)) {
+			if ((((_la) & ~0x3f) == 0 && ((1L << _la) & 4093640720L) != 0)) {
 				{
 				setState(142);
 				expresion(0);
@@ -947,7 +954,7 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class DevolverContext extends ParserRuleContext {
-		public TerminalNode DEVOLVER() { return getToken(EppParser.DEVOLVER, 0); }
+		public TerminalNode DEVOLVER() { return getToken(eppParser.DEVOLVER, 0); }
 		public ExpresionContext expresion() {
 			return getRuleContext(ExpresionContext.class,0);
 		}
@@ -1000,7 +1007,7 @@ public class EppParser extends Parser {
 		public ExpresionContext expresion(int i) {
 			return getRuleContext(ExpresionContext.class,i);
 		}
-		public TerminalNode MAYOR() { return getToken(EppParser.MAYOR, 0); }
+		public TerminalNode MAYOR() { return getToken(eppParser.MAYOR, 0); }
 		public MayorContext(ComparacionContext ctx) { copyFrom(ctx); }
 	}
 	@SuppressWarnings("CheckReturnValue")
@@ -1011,7 +1018,7 @@ public class EppParser extends Parser {
 		public ExpresionContext expresion(int i) {
 			return getRuleContext(ExpresionContext.class,i);
 		}
-		public TerminalNode MENOR() { return getToken(EppParser.MENOR, 0); }
+		public TerminalNode MENOR() { return getToken(eppParser.MENOR, 0); }
 		public MenorContext(ComparacionContext ctx) { copyFrom(ctx); }
 	}
 	@SuppressWarnings("CheckReturnValue")
@@ -1022,7 +1029,7 @@ public class EppParser extends Parser {
 		public ExpresionContext expresion(int i) {
 			return getRuleContext(ExpresionContext.class,i);
 		}
-		public TerminalNode IGUAL() { return getToken(EppParser.IGUAL, 0); }
+		public TerminalNode IGUAL() { return getToken(eppParser.IGUAL, 0); }
 		public IgualContext(ComparacionContext ctx) { copyFrom(ctx); }
 	}
 	@SuppressWarnings("CheckReturnValue")
@@ -1033,7 +1040,7 @@ public class EppParser extends Parser {
 		public ExpresionContext expresion(int i) {
 			return getRuleContext(ExpresionContext.class,i);
 		}
-		public TerminalNode DISTINTO() { return getToken(EppParser.DISTINTO, 0); }
+		public TerminalNode DISTINTO() { return getToken(eppParser.DISTINTO, 0); }
 		public DistintoContext(ComparacionContext ctx) { copyFrom(ctx); }
 	}
 
@@ -1122,7 +1129,7 @@ public class EppParser extends Parser {
 		public ExpresionContext expresion() {
 			return getRuleContext(ExpresionContext.class,0);
 		}
-		public TerminalNode MENOS() { return getToken(EppParser.MENOS, 0); }
+		public TerminalNode MENOS() { return getToken(eppParser.MENOS, 0); }
 		public TerminoContext termino() {
 			return getRuleContext(TerminoContext.class,0);
 		}
@@ -1133,7 +1140,7 @@ public class EppParser extends Parser {
 		public ExpresionContext expresion() {
 			return getRuleContext(ExpresionContext.class,0);
 		}
-		public TerminalNode MAS() { return getToken(EppParser.MAS, 0); }
+		public TerminalNode MAS() { return getToken(eppParser.MAS, 0); }
 		public TerminoContext termino() {
 			return getRuleContext(TerminoContext.class,0);
 		}
@@ -1250,7 +1257,7 @@ public class EppParser extends Parser {
 		public TerminoContext termino() {
 			return getRuleContext(TerminoContext.class,0);
 		}
-		public TerminalNode MULT() { return getToken(EppParser.MULT, 0); }
+		public TerminalNode MULT() { return getToken(eppParser.MULT, 0); }
 		public FactorContext factor() {
 			return getRuleContext(FactorContext.class,0);
 		}
@@ -1261,7 +1268,7 @@ public class EppParser extends Parser {
 		public TerminoContext termino() {
 			return getRuleContext(TerminoContext.class,0);
 		}
-		public TerminalNode DIV() { return getToken(EppParser.DIV, 0); }
+		public TerminalNode DIV() { return getToken(eppParser.DIV, 0); }
 		public FactorContext factor() {
 			return getRuleContext(FactorContext.class,0);
 		}
@@ -1361,8 +1368,8 @@ public class EppParser extends Parser {
 	}
 	@SuppressWarnings("CheckReturnValue")
 	public static class FactorValorContext extends FactorContext {
-		public Valor_aritContext valor_arit() {
-			return getRuleContext(Valor_aritContext.class,0);
+		public ValorContext valor() {
+			return getRuleContext(ValorContext.class,0);
 		}
 		public FactorValorContext(FactorContext ctx) { copyFrom(ctx); }
 	}
@@ -1375,11 +1382,11 @@ public class EppParser extends Parser {
 	}
 	@SuppressWarnings("CheckReturnValue")
 	public static class FactorParentesisContext extends FactorContext {
-		public TerminalNode PAR_IZQ() { return getToken(EppParser.PAR_IZQ, 0); }
+		public TerminalNode PAR_IZQ() { return getToken(eppParser.PAR_IZQ, 0); }
 		public ExpresionContext expresion() {
 			return getRuleContext(ExpresionContext.class,0);
 		}
-		public TerminalNode PAR_DER() { return getToken(EppParser.PAR_DER, 0); }
+		public TerminalNode PAR_DER() { return getToken(eppParser.PAR_DER, 0); }
 		public FactorParentesisContext(FactorContext ctx) { copyFrom(ctx); }
 	}
 
@@ -1415,7 +1422,7 @@ public class EppParser extends Parser {
 				enterOuterAlt(_localctx, 3);
 				{
 				setState(208);
-				valor_arit();
+				valor();
 				}
 				break;
 			}
@@ -1432,108 +1439,38 @@ public class EppParser extends Parser {
 	}
 
 	@SuppressWarnings("CheckReturnValue")
-	public static class Lista_aritContext extends ParserRuleContext {
-		public TerminalNode INI_LISTA() { return getToken(EppParser.INI_LISTA, 0); }
-		public TerminalNode FIN_LISTA() { return getToken(EppParser.FIN_LISTA, 0); }
-		public List<Valor_aritContext> valor_arit() {
-			return getRuleContexts(Valor_aritContext.class);
-		}
-		public Valor_aritContext valor_arit(int i) {
-			return getRuleContext(Valor_aritContext.class,i);
-		}
-		public List<TerminalNode> COMMA() { return getTokens(EppParser.COMMA); }
-		public TerminalNode COMMA(int i) {
-			return getToken(EppParser.COMMA, i);
-		}
-		public Lista_aritContext(ParserRuleContext parent, int invokingState) {
-			super(parent, invokingState);
-		}
-		@Override public int getRuleIndex() { return RULE_lista_arit; }
-	}
-
-	public final Lista_aritContext lista_arit() throws RecognitionException {
-		Lista_aritContext _localctx = new Lista_aritContext(_ctx, getState());
-		enterRule(_localctx, 40, RULE_lista_arit);
-		int _la;
-		try {
-			enterOuterAlt(_localctx, 1);
-			{
-			setState(211);
-			match(INI_LISTA);
-			setState(220);
-			_errHandler.sync(this);
-			_la = _input.LA(1);
-			if ((((_la) & ~0x3f) == 0 && ((1L << _la) & 3154116608L) != 0)) {
-				{
-				setState(212);
-				valor_arit();
-				setState(217);
-				_errHandler.sync(this);
-				_la = _input.LA(1);
-				while (_la==COMMA) {
-					{
-					{
-					setState(213);
-					match(COMMA);
-					setState(214);
-					valor_arit();
-					}
-					}
-					setState(219);
-					_errHandler.sync(this);
-					_la = _input.LA(1);
-				}
-				}
-			}
-
-			setState(222);
-			match(FIN_LISTA);
-			}
-		}
-		catch (RecognitionException re) {
-			_localctx.exception = re;
-			_errHandler.reportError(this, re);
-			_errHandler.recover(this, re);
-		}
-		finally {
-			exitRule();
-		}
-		return _localctx;
-	}
-
-	@SuppressWarnings("CheckReturnValue")
-	public static class Valor_aritContext extends ParserRuleContext {
-		public TerminalNode ID() { return getToken(EppParser.ID, 0); }
+	public static class ValorContext extends ParserRuleContext {
+		public TerminalNode ID() { return getToken(eppParser.ID, 0); }
 		public LiteralContext literal() {
 			return getRuleContext(LiteralContext.class,0);
 		}
-		public Valor_aritContext(ParserRuleContext parent, int invokingState) {
+		public ValorContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
-		@Override public int getRuleIndex() { return RULE_valor_arit; }
+		@Override public int getRuleIndex() { return RULE_valor; }
 	}
 
-	public final Valor_aritContext valor_arit() throws RecognitionException {
-		Valor_aritContext _localctx = new Valor_aritContext(_ctx, getState());
-		enterRule(_localctx, 42, RULE_valor_arit);
+	public final ValorContext valor() throws RecognitionException {
+		ValorContext _localctx = new ValorContext(_ctx, getState());
+		enterRule(_localctx, 40, RULE_valor);
 		try {
-			setState(226);
+			setState(213);
 			_errHandler.sync(this);
 			switch (_input.LA(1)) {
 			case ID:
 				enterOuterAlt(_localctx, 1);
 				{
-				setState(224);
+				setState(211);
 				match(ID);
 				}
 				break;
-			case HEXADECIMAL:
 			case FLOTANTE:
 			case ENTERO:
+			case CADENA:
 			case BOOLEANO:
 				enterOuterAlt(_localctx, 2);
 				{
-				setState(225);
+				setState(212);
 				literal();
 				}
 				break;
@@ -1554,10 +1491,10 @@ public class EppParser extends Parser {
 
 	@SuppressWarnings("CheckReturnValue")
 	public static class LiteralContext extends ParserRuleContext {
-		public TerminalNode ENTERO() { return getToken(EppParser.ENTERO, 0); }
-		public TerminalNode FLOTANTE() { return getToken(EppParser.FLOTANTE, 0); }
-		public TerminalNode HEXADECIMAL() { return getToken(EppParser.HEXADECIMAL, 0); }
-		public TerminalNode BOOLEANO() { return getToken(EppParser.BOOLEANO, 0); }
+		public TerminalNode ENTERO() { return getToken(eppParser.ENTERO, 0); }
+		public TerminalNode FLOTANTE() { return getToken(eppParser.FLOTANTE, 0); }
+		public TerminalNode BOOLEANO() { return getToken(eppParser.BOOLEANO, 0); }
+		public TerminalNode CADENA() { return getToken(eppParser.CADENA, 0); }
 		public LiteralContext(ParserRuleContext parent, int invokingState) {
 			super(parent, invokingState);
 		}
@@ -1566,14 +1503,14 @@ public class EppParser extends Parser {
 
 	public final LiteralContext literal() throws RecognitionException {
 		LiteralContext _localctx = new LiteralContext(_ctx, getState());
-		enterRule(_localctx, 44, RULE_literal);
+		enterRule(_localctx, 42, RULE_literal);
 		int _la;
 		try {
 			enterOuterAlt(_localctx, 1);
 			{
-			setState(228);
+			setState(215);
 			_la = _input.LA(1);
-			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & 3087007744L) != 0)) ) {
+			if ( !((((_la) & ~0x3f) == 0 && ((1L << _la) & 4026531840L) != 0)) ) {
 			_errHandler.recoverInline(this);
 			}
 			else {
@@ -1623,145 +1560,136 @@ public class EppParser extends Parser {
 	}
 
 	public static final String _serializedATN =
-		"\u0004\u0001!\u00e7\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0002"+
+		"\u0004\u0001#\u00da\u0002\u0000\u0007\u0000\u0002\u0001\u0007\u0001\u0002"+
 		"\u0002\u0007\u0002\u0002\u0003\u0007\u0003\u0002\u0004\u0007\u0004\u0002"+
 		"\u0005\u0007\u0005\u0002\u0006\u0007\u0006\u0002\u0007\u0007\u0007\u0002"+
 		"\b\u0007\b\u0002\t\u0007\t\u0002\n\u0007\n\u0002\u000b\u0007\u000b\u0002"+
 		"\f\u0007\f\u0002\r\u0007\r\u0002\u000e\u0007\u000e\u0002\u000f\u0007\u000f"+
 		"\u0002\u0010\u0007\u0010\u0002\u0011\u0007\u0011\u0002\u0012\u0007\u0012"+
 		"\u0002\u0013\u0007\u0013\u0002\u0014\u0007\u0014\u0002\u0015\u0007\u0015"+
-		"\u0002\u0016\u0007\u0016\u0001\u0000\u0005\u00000\b\u0000\n\u0000\f\u0000"+
-		"3\t\u0000\u0001\u0000\u0001\u0000\u0001\u0001\u0001\u0001\u0005\u0001"+
-		"9\b\u0001\n\u0001\f\u0001<\t\u0001\u0001\u0001\u0001\u0001\u0001\u0002"+
-		"\u0001\u0002\u0003\u0002B\b\u0002\u0001\u0003\u0001\u0003\u0003\u0003"+
-		"F\b\u0003\u0001\u0003\u0001\u0003\u0001\u0004\u0001\u0004\u0001\u0004"+
-		"\u0001\u0004\u0003\u0004N\b\u0004\u0001\u0005\u0001\u0005\u0001\u0005"+
-		"\u0001\u0005\u0003\u0005T\b\u0005\u0001\u0006\u0001\u0006\u0001\u0006"+
-		"\u0001\u0007\u0001\u0007\u0001\u0007\u0001\b\u0001\b\u0001\b\u0001\b\u0001"+
-		"\t\u0001\t\u0001\t\u0001\t\u0001\t\u0005\te\b\t\n\t\f\th\t\t\u0003\tj"+
-		"\b\t\u0001\t\u0001\t\u0001\t\u0001\n\u0001\n\u0003\nq\b\n\u0001\n\u0001"+
-		"\n\u0001\n\u0001\n\u0001\n\u0003\nx\b\n\u0001\u000b\u0001\u000b\u0003"+
-		"\u000b|\b\u000b\u0001\u000b\u0001\u000b\u0001\u000b\u0001\u000b\u0001"+
-		"\f\u0001\f\u0001\f\u0001\f\u0001\f\u0001\f\u0001\f\u0001\f\u0001\r\u0001"+
-		"\r\u0001\r\u0001\u000e\u0001\u000e\u0001\u000e\u0001\u000e\u0001\u000e"+
-		"\u0005\u000e\u0092\b\u000e\n\u000e\f\u000e\u0095\t\u000e\u0003\u000e\u0097"+
-		"\b\u000e\u0001\u000e\u0001\u000e\u0001\u000f\u0001\u000f\u0001\u000f\u0001"+
+		"\u0001\u0000\u0005\u0000.\b\u0000\n\u0000\f\u00001\t\u0000\u0001\u0000"+
+		"\u0001\u0000\u0001\u0001\u0001\u0001\u0005\u00017\b\u0001\n\u0001\f\u0001"+
+		":\t\u0001\u0001\u0001\u0001\u0001\u0001\u0002\u0001\u0002\u0003\u0002"+
+		"@\b\u0002\u0001\u0003\u0001\u0003\u0003\u0003D\b\u0003\u0001\u0003\u0001"+
+		"\u0003\u0001\u0004\u0001\u0004\u0001\u0004\u0001\u0004\u0003\u0004L\b"+
+		"\u0004\u0001\u0005\u0001\u0005\u0001\u0005\u0001\u0005\u0003\u0005R\b"+
+		"\u0005\u0001\u0006\u0001\u0006\u0001\u0006\u0001\u0007\u0001\u0007\u0001"+
+		"\u0007\u0001\b\u0001\b\u0001\b\u0001\b\u0001\t\u0001\t\u0001\t\u0001\t"+
+		"\u0001\t\u0005\tc\b\t\n\t\f\tf\t\t\u0003\th\b\t\u0001\t\u0001\t\u0001"+
+		"\t\u0001\n\u0001\n\u0003\no\b\n\u0001\n\u0001\n\u0001\n\u0001\n\u0001"+
+		"\n\u0003\nv\b\n\u0001\u000b\u0001\u000b\u0003\u000bz\b\u000b\u0001\u000b"+
+		"\u0001\u000b\u0001\u000b\u0001\u000b\u0001\f\u0001\f\u0001\f\u0001\f\u0001"+
+		"\f\u0001\f\u0001\f\u0001\f\u0001\f\u0001\f\u0001\r\u0001\r\u0001\r\u0001"+
+		"\u000e\u0001\u000e\u0001\u000e\u0001\u000e\u0001\u000e\u0005\u000e\u0092"+
+		"\b\u000e\n\u000e\f\u000e\u0095\t\u000e\u0003\u000e\u0097\b\u000e\u0001"+
+		"\u000e\u0001\u000e\u0001\u000f\u0001\u000f\u0001\u000f\u0001\u0010\u0001"+
 		"\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001"+
 		"\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0001"+
-		"\u0010\u0001\u0010\u0001\u0010\u0001\u0010\u0003\u0010\u00ae\b\u0010\u0001"+
+		"\u0010\u0001\u0010\u0001\u0010\u0003\u0010\u00ae\b\u0010\u0001\u0011\u0001"+
 		"\u0011\u0001\u0011\u0001\u0011\u0001\u0011\u0001\u0011\u0001\u0011\u0001"+
-		"\u0011\u0001\u0011\u0001\u0011\u0005\u0011\u00b9\b\u0011\n\u0011\f\u0011"+
-		"\u00bc\t\u0011\u0001\u0012\u0001\u0012\u0001\u0012\u0001\u0012\u0001\u0012"+
-		"\u0001\u0012\u0001\u0012\u0001\u0012\u0001\u0012\u0005\u0012\u00c7\b\u0012"+
-		"\n\u0012\f\u0012\u00ca\t\u0012\u0001\u0013\u0001\u0013\u0001\u0013\u0001"+
-		"\u0013\u0001\u0013\u0001\u0013\u0003\u0013\u00d2\b\u0013\u0001\u0014\u0001"+
-		"\u0014\u0001\u0014\u0001\u0014\u0005\u0014\u00d8\b\u0014\n\u0014\f\u0014"+
-		"\u00db\t\u0014\u0003\u0014\u00dd\b\u0014\u0001\u0014\u0001\u0014\u0001"+
-		"\u0015\u0001\u0015\u0003\u0015\u00e3\b\u0015\u0001\u0016\u0001\u0016\u0001"+
-		"\u0016\u0000\u0002\"$\u0017\u0000\u0002\u0004\u0006\b\n\f\u000e\u0010"+
-		"\u0012\u0014\u0016\u0018\u001a\u001c\u001e \"$&(*,\u0000\u0001\u0002\u0000"+
-		"\u001b\u001d\u001f\u001f\u00ec\u00001\u0001\u0000\u0000\u0000\u00026\u0001"+
-		"\u0000\u0000\u0000\u0004A\u0001\u0000\u0000\u0000\u0006E\u0001\u0000\u0000"+
-		"\u0000\bM\u0001\u0000\u0000\u0000\nS\u0001\u0000\u0000\u0000\fU\u0001"+
-		"\u0000\u0000\u0000\u000eX\u0001\u0000\u0000\u0000\u0010[\u0001\u0000\u0000"+
-		"\u0000\u0012_\u0001\u0000\u0000\u0000\u0014p\u0001\u0000\u0000\u0000\u0016"+
-		"{\u0001\u0000\u0000\u0000\u0018\u0081\u0001\u0000\u0000\u0000\u001a\u0089"+
-		"\u0001\u0000\u0000\u0000\u001c\u008c\u0001\u0000\u0000\u0000\u001e\u009a"+
-		"\u0001\u0000\u0000\u0000 \u00ad\u0001\u0000\u0000\u0000\"\u00af\u0001"+
-		"\u0000\u0000\u0000$\u00bd\u0001\u0000\u0000\u0000&\u00d1\u0001\u0000\u0000"+
-		"\u0000(\u00d3\u0001\u0000\u0000\u0000*\u00e2\u0001\u0000\u0000\u0000,"+
-		"\u00e4\u0001\u0000\u0000\u0000.0\u0003\u0004\u0002\u0000/.\u0001\u0000"+
-		"\u0000\u000003\u0001\u0000\u0000\u00001/\u0001\u0000\u0000\u000012\u0001"+
-		"\u0000\u0000\u000024\u0001\u0000\u0000\u000031\u0001\u0000\u0000\u0000"+
-		"45\u0005\u0000\u0000\u00015\u0001\u0001\u0000\u0000\u00006:\u0005\u0007"+
-		"\u0000\u000079\u0003\u0004\u0002\u000087\u0001\u0000\u0000\u00009<\u0001"+
-		"\u0000\u0000\u0000:8\u0001\u0000\u0000\u0000:;\u0001\u0000\u0000\u0000"+
-		";=\u0001\u0000\u0000\u0000<:\u0001\u0000\u0000\u0000=>\u0005\b\u0000\u0000"+
-		">\u0003\u0001\u0000\u0000\u0000?B\u0003\u0006\u0003\u0000@B\u0003\b\u0004"+
-		"\u0000A?\u0001\u0000\u0000\u0000A@\u0001\u0000\u0000\u0000B\u0005\u0001"+
-		"\u0000\u0000\u0000CF\u0003\f\u0006\u0000DF\u0003\n\u0005\u0000EC\u0001"+
-		"\u0000\u0000\u0000ED\u0001\u0000\u0000\u0000FG\u0001\u0000\u0000\u0000"+
-		"GH\u0005\u0001\u0000\u0000H\u0007\u0001\u0000\u0000\u0000IN\u0003\u0014"+
-		"\n\u0000JN\u0003\u000e\u0007\u0000KN\u0003\u0016\u000b\u0000LN\u0003\u0018"+
-		"\f\u0000MI\u0001\u0000\u0000\u0000MJ\u0001\u0000\u0000\u0000MK\u0001\u0000"+
-		"\u0000\u0000ML\u0001\u0000\u0000\u0000N\t\u0001\u0000\u0000\u0000OT\u0003"+
-		"\u0010\b\u0000PT\u0003\u001e\u000f\u0000QT\u0003\u001c\u000e\u0000RT\u0003"+
-		"\u001a\r\u0000SO\u0001\u0000\u0000\u0000SP\u0001\u0000\u0000\u0000SQ\u0001"+
-		"\u0000\u0000\u0000SR\u0001\u0000\u0000\u0000T\u000b\u0001\u0000\u0000"+
-		"\u0000UV\u0005\f\u0000\u0000VW\u0003\u0010\b\u0000W\r\u0001\u0000\u0000"+
-		"\u0000XY\u0005\f\u0000\u0000YZ\u0003\u0012\t\u0000Z\u000f\u0001\u0000"+
-		"\u0000\u0000[\\\u0003*\u0015\u0000\\]\u0005\u0002\u0000\u0000]^\u0003"+
-		"\"\u0011\u0000^\u0011\u0001\u0000\u0000\u0000_`\u0005\u001a\u0000\u0000"+
-		"`i\u0005\u0004\u0000\u0000af\u0003\"\u0011\u0000bc\u0005\u0006\u0000\u0000"+
-		"ce\u0003\"\u0011\u0000db\u0001\u0000\u0000\u0000eh\u0001\u0000\u0000\u0000"+
-		"fd\u0001\u0000\u0000\u0000fg\u0001\u0000\u0000\u0000gj\u0001\u0000\u0000"+
-		"\u0000hf\u0001\u0000\u0000\u0000ia\u0001\u0000\u0000\u0000ij\u0001\u0000"+
-		"\u0000\u0000jk\u0001\u0000\u0000\u0000kl\u0005\u0005\u0000\u0000lm\u0003"+
-		"\u0002\u0001\u0000m\u0013\u0001\u0000\u0000\u0000nq\u0003 \u0010\u0000"+
-		"oq\u0005\u001f\u0000\u0000pn\u0001\u0000\u0000\u0000po\u0001\u0000\u0000"+
-		"\u0000qr\u0001\u0000\u0000\u0000rs\u0005\u0003\u0000\u0000st\u0005\u000e"+
-		"\u0000\u0000tw\u0003\u0002\u0001\u0000uv\u0005\u000f\u0000\u0000vx\u0003"+
-		"\u0002\u0001\u0000wu\u0001\u0000\u0000\u0000wx\u0001\u0000\u0000\u0000"+
-		"x\u0015\u0001\u0000\u0000\u0000y|\u0003 \u0010\u0000z|\u0005\u001f\u0000"+
-		"\u0000{y\u0001\u0000\u0000\u0000{z\u0001\u0000\u0000\u0000|}\u0001\u0000"+
-		"\u0000\u0000}~\u0005\u0003\u0000\u0000~\u007f\u0005\u0010\u0000\u0000"+
-		"\u007f\u0080\u0003\u0002\u0001\u0000\u0080\u0017\u0001\u0000\u0000\u0000"+
-		"\u0081\u0082\u0005\u0011\u0000\u0000\u0082\u0083\u0003\f\u0006\u0000\u0083"+
-		"\u0084\u0005\u0006\u0000\u0000\u0084\u0085\u0003 \u0010\u0000\u0085\u0086"+
-		"\u0005\u0006\u0000\u0000\u0086\u0087\u0003\"\u0011\u0000\u0087\u0088\u0003"+
-		"\u0002\u0001\u0000\u0088\u0019\u0001\u0000\u0000\u0000\u0089\u008a\u0005"+
-		"\r\u0000\u0000\u008a\u008b\u0003\"\u0011\u0000\u008b\u001b\u0001\u0000"+
-		"\u0000\u0000\u008c\u008d\u0005\u001a\u0000\u0000\u008d\u0096\u0005\u0004"+
-		"\u0000\u0000\u008e\u0093\u0003\"\u0011\u0000\u008f\u0090\u0005\u0006\u0000"+
-		"\u0000\u0090\u0092\u0003\"\u0011\u0000\u0091\u008f\u0001\u0000\u0000\u0000"+
-		"\u0092\u0095\u0001\u0000\u0000\u0000\u0093\u0091\u0001\u0000\u0000\u0000"+
-		"\u0093\u0094\u0001\u0000\u0000\u0000\u0094\u0097\u0001\u0000\u0000\u0000"+
-		"\u0095\u0093\u0001\u0000\u0000\u0000\u0096\u008e\u0001\u0000\u0000\u0000"+
-		"\u0096\u0097\u0001\u0000\u0000\u0000\u0097\u0098\u0001\u0000\u0000\u0000"+
-		"\u0098\u0099\u0005\u0005\u0000\u0000\u0099\u001d\u0001\u0000\u0000\u0000"+
-		"\u009a\u009b\u0005\t\u0000\u0000\u009b\u009c\u0003\"\u0011\u0000\u009c"+
-		"\u001f\u0001\u0000\u0000\u0000\u009d\u009e\u0003\"\u0011\u0000\u009e\u009f"+
-		"\u0005\u0016\u0000\u0000\u009f\u00a0\u0003\"\u0011\u0000\u00a0\u00ae\u0001"+
-		"\u0000\u0000\u0000\u00a1\u00a2\u0003\"\u0011\u0000\u00a2\u00a3\u0005\u0017"+
-		"\u0000\u0000\u00a3\u00a4\u0003\"\u0011\u0000\u00a4\u00ae\u0001\u0000\u0000"+
-		"\u0000\u00a5\u00a6\u0003\"\u0011\u0000\u00a6\u00a7\u0005\u0018\u0000\u0000"+
-		"\u00a7\u00a8\u0003\"\u0011\u0000\u00a8\u00ae\u0001\u0000\u0000\u0000\u00a9"+
-		"\u00aa\u0003\"\u0011\u0000\u00aa\u00ab\u0005\u0019\u0000\u0000\u00ab\u00ac"+
-		"\u0003\"\u0011\u0000\u00ac\u00ae\u0001\u0000\u0000\u0000\u00ad\u009d\u0001"+
-		"\u0000\u0000\u0000\u00ad\u00a1\u0001\u0000\u0000\u0000\u00ad\u00a5\u0001"+
-		"\u0000\u0000\u0000\u00ad\u00a9\u0001\u0000\u0000\u0000\u00ae!\u0001\u0000"+
-		"\u0000\u0000\u00af\u00b0\u0006\u0011\uffff\uffff\u0000\u00b0\u00b1\u0003"+
-		"$\u0012\u0000\u00b1\u00ba\u0001\u0000\u0000\u0000\u00b2\u00b3\n\u0003"+
-		"\u0000\u0000\u00b3\u00b4\u0005\u0012\u0000\u0000\u00b4\u00b9\u0003$\u0012"+
-		"\u0000\u00b5\u00b6\n\u0002\u0000\u0000\u00b6\u00b7\u0005\u0013\u0000\u0000"+
-		"\u00b7\u00b9\u0003$\u0012\u0000\u00b8\u00b2\u0001\u0000\u0000\u0000\u00b8"+
-		"\u00b5\u0001\u0000\u0000\u0000\u00b9\u00bc\u0001\u0000\u0000\u0000\u00ba"+
-		"\u00b8\u0001\u0000\u0000\u0000\u00ba\u00bb\u0001\u0000\u0000\u0000\u00bb"+
-		"#\u0001\u0000\u0000\u0000\u00bc\u00ba\u0001\u0000\u0000\u0000\u00bd\u00be"+
-		"\u0006\u0012\uffff\uffff\u0000\u00be\u00bf\u0003&\u0013\u0000\u00bf\u00c8"+
-		"\u0001\u0000\u0000\u0000\u00c0\u00c1\n\u0003\u0000\u0000\u00c1\u00c2\u0005"+
-		"\u0014\u0000\u0000\u00c2\u00c7\u0003&\u0013\u0000\u00c3\u00c4\n\u0002"+
-		"\u0000\u0000\u00c4\u00c5\u0005\u0015\u0000\u0000\u00c5\u00c7\u0003&\u0013"+
-		"\u0000\u00c6\u00c0\u0001\u0000\u0000\u0000\u00c6\u00c3\u0001\u0000\u0000"+
-		"\u0000\u00c7\u00ca\u0001\u0000\u0000\u0000\u00c8\u00c6\u0001\u0000\u0000"+
-		"\u0000\u00c8\u00c9\u0001\u0000\u0000\u0000\u00c9%\u0001\u0000\u0000\u0000"+
-		"\u00ca\u00c8\u0001\u0000\u0000\u0000\u00cb\u00cc\u0005\u0004\u0000\u0000"+
-		"\u00cc\u00cd\u0003\"\u0011\u0000\u00cd\u00ce\u0005\u0005\u0000\u0000\u00ce"+
-		"\u00d2\u0001\u0000\u0000\u0000\u00cf\u00d2\u0003\u001c\u000e\u0000\u00d0"+
-		"\u00d2\u0003*\u0015\u0000\u00d1\u00cb\u0001\u0000\u0000\u0000\u00d1\u00cf"+
-		"\u0001\u0000\u0000\u0000\u00d1\u00d0\u0001\u0000\u0000\u0000\u00d2\'\u0001"+
-		"\u0000\u0000\u0000\u00d3\u00dc\u0005\n\u0000\u0000\u00d4\u00d9\u0003*"+
-		"\u0015\u0000\u00d5\u00d6\u0005\u0006\u0000\u0000\u00d6\u00d8\u0003*\u0015"+
-		"\u0000\u00d7\u00d5\u0001\u0000\u0000\u0000\u00d8\u00db\u0001\u0000\u0000"+
-		"\u0000\u00d9\u00d7\u0001\u0000\u0000\u0000\u00d9\u00da\u0001\u0000\u0000"+
-		"\u0000\u00da\u00dd\u0001\u0000\u0000\u0000\u00db\u00d9\u0001\u0000\u0000"+
-		"\u0000\u00dc\u00d4\u0001\u0000\u0000\u0000\u00dc\u00dd\u0001\u0000\u0000"+
-		"\u0000\u00dd\u00de\u0001\u0000\u0000\u0000\u00de\u00df\u0005\u000b\u0000"+
-		"\u0000\u00df)\u0001\u0000\u0000\u0000\u00e0\u00e3\u0005\u001a\u0000\u0000"+
-		"\u00e1\u00e3\u0003,\u0016\u0000\u00e2\u00e0\u0001\u0000\u0000\u0000\u00e2"+
-		"\u00e1\u0001\u0000\u0000\u0000\u00e3+\u0001\u0000\u0000\u0000\u00e4\u00e5"+
-		"\u0007\u0000\u0000\u0000\u00e5-\u0001\u0000\u0000\u0000\u00161:AEMSfi"+
-		"pw{\u0093\u0096\u00ad\u00b8\u00ba\u00c6\u00c8\u00d1\u00d9\u00dc\u00e2";
+		"\u0011\u0001\u0011\u0005\u0011\u00b9\b\u0011\n\u0011\f\u0011\u00bc\t\u0011"+
+		"\u0001\u0012\u0001\u0012\u0001\u0012\u0001\u0012\u0001\u0012\u0001\u0012"+
+		"\u0001\u0012\u0001\u0012\u0001\u0012\u0005\u0012\u00c7\b\u0012\n\u0012"+
+		"\f\u0012\u00ca\t\u0012\u0001\u0013\u0001\u0013\u0001\u0013\u0001\u0013"+
+		"\u0001\u0013\u0001\u0013\u0003\u0013\u00d2\b\u0013\u0001\u0014\u0001\u0014"+
+		"\u0003\u0014\u00d6\b\u0014\u0001\u0015\u0001\u0015\u0001\u0015\u0000\u0002"+
+		"\"$\u0016\u0000\u0002\u0004\u0006\b\n\f\u000e\u0010\u0012\u0014\u0016"+
+		"\u0018\u001a\u001c\u001e \"$&(*\u0000\u0001\u0001\u0000\u001c\u001f\u00de"+
+		"\u0000/\u0001\u0000\u0000\u0000\u00024\u0001\u0000\u0000\u0000\u0004?"+
+		"\u0001\u0000\u0000\u0000\u0006C\u0001\u0000\u0000\u0000\bK\u0001\u0000"+
+		"\u0000\u0000\nQ\u0001\u0000\u0000\u0000\fS\u0001\u0000\u0000\u0000\u000e"+
+		"V\u0001\u0000\u0000\u0000\u0010Y\u0001\u0000\u0000\u0000\u0012]\u0001"+
+		"\u0000\u0000\u0000\u0014n\u0001\u0000\u0000\u0000\u0016y\u0001\u0000\u0000"+
+		"\u0000\u0018\u007f\u0001\u0000\u0000\u0000\u001a\u0089\u0001\u0000\u0000"+
+		"\u0000\u001c\u008c\u0001\u0000\u0000\u0000\u001e\u009a\u0001\u0000\u0000"+
+		"\u0000 \u00ad\u0001\u0000\u0000\u0000\"\u00af\u0001\u0000\u0000\u0000"+
+		"$\u00bd\u0001\u0000\u0000\u0000&\u00d1\u0001\u0000\u0000\u0000(\u00d5"+
+		"\u0001\u0000\u0000\u0000*\u00d7\u0001\u0000\u0000\u0000,.\u0003\u0004"+
+		"\u0002\u0000-,\u0001\u0000\u0000\u0000.1\u0001\u0000\u0000\u0000/-\u0001"+
+		"\u0000\u0000\u0000/0\u0001\u0000\u0000\u000002\u0001\u0000\u0000\u0000"+
+		"1/\u0001\u0000\u0000\u000023\u0005\u0000\u0000\u00013\u0001\u0001\u0000"+
+		"\u0000\u000048\u0005\u0007\u0000\u000057\u0003\u0004\u0002\u000065\u0001"+
+		"\u0000\u0000\u00007:\u0001\u0000\u0000\u000086\u0001\u0000\u0000\u0000"+
+		"89\u0001\u0000\u0000\u00009;\u0001\u0000\u0000\u0000:8\u0001\u0000\u0000"+
+		"\u0000;<\u0005\b\u0000\u0000<\u0003\u0001\u0000\u0000\u0000=@\u0003\u0006"+
+		"\u0003\u0000>@\u0003\b\u0004\u0000?=\u0001\u0000\u0000\u0000?>\u0001\u0000"+
+		"\u0000\u0000@\u0005\u0001\u0000\u0000\u0000AD\u0003\f\u0006\u0000BD\u0003"+
+		"\n\u0005\u0000CA\u0001\u0000\u0000\u0000CB\u0001\u0000\u0000\u0000DE\u0001"+
+		"\u0000\u0000\u0000EF\u0005\u0001\u0000\u0000F\u0007\u0001\u0000\u0000"+
+		"\u0000GL\u0003\u0014\n\u0000HL\u0003\u000e\u0007\u0000IL\u0003\u0016\u000b"+
+		"\u0000JL\u0003\u0018\f\u0000KG\u0001\u0000\u0000\u0000KH\u0001\u0000\u0000"+
+		"\u0000KI\u0001\u0000\u0000\u0000KJ\u0001\u0000\u0000\u0000L\t\u0001\u0000"+
+		"\u0000\u0000MR\u0003\u0010\b\u0000NR\u0003\u001e\u000f\u0000OR\u0003\u001c"+
+		"\u000e\u0000PR\u0003\u001a\r\u0000QM\u0001\u0000\u0000\u0000QN\u0001\u0000"+
+		"\u0000\u0000QO\u0001\u0000\u0000\u0000QP\u0001\u0000\u0000\u0000R\u000b"+
+		"\u0001\u0000\u0000\u0000ST\u0005\f\u0000\u0000TU\u0003\u0010\b\u0000U"+
+		"\r\u0001\u0000\u0000\u0000VW\u0005\f\u0000\u0000WX\u0003\u0012\t\u0000"+
+		"X\u000f\u0001\u0000\u0000\u0000YZ\u0003(\u0014\u0000Z[\u0005\u0002\u0000"+
+		"\u0000[\\\u0003\"\u0011\u0000\\\u0011\u0001\u0000\u0000\u0000]^\u0005"+
+		"\u001a\u0000\u0000^g\u0005\u0004\u0000\u0000_d\u0003\"\u0011\u0000`a\u0005"+
+		"\u0006\u0000\u0000ac\u0003\"\u0011\u0000b`\u0001\u0000\u0000\u0000cf\u0001"+
+		"\u0000\u0000\u0000db\u0001\u0000\u0000\u0000de\u0001\u0000\u0000\u0000"+
+		"eh\u0001\u0000\u0000\u0000fd\u0001\u0000\u0000\u0000g_\u0001\u0000\u0000"+
+		"\u0000gh\u0001\u0000\u0000\u0000hi\u0001\u0000\u0000\u0000ij\u0005\u0005"+
+		"\u0000\u0000jk\u0003\u0002\u0001\u0000k\u0013\u0001\u0000\u0000\u0000"+
+		"lo\u0003 \u0010\u0000mo\u0005\u001f\u0000\u0000nl\u0001\u0000\u0000\u0000"+
+		"nm\u0001\u0000\u0000\u0000op\u0001\u0000\u0000\u0000pq\u0005\u0003\u0000"+
+		"\u0000qr\u0005\u000e\u0000\u0000ru\u0003\u0002\u0001\u0000st\u0005\u000f"+
+		"\u0000\u0000tv\u0003\u0002\u0001\u0000us\u0001\u0000\u0000\u0000uv\u0001"+
+		"\u0000\u0000\u0000v\u0015\u0001\u0000\u0000\u0000wz\u0003 \u0010\u0000"+
+		"xz\u0005\u001f\u0000\u0000yw\u0001\u0000\u0000\u0000yx\u0001\u0000\u0000"+
+		"\u0000z{\u0001\u0000\u0000\u0000{|\u0005\u0003\u0000\u0000|}\u0005\u0010"+
+		"\u0000\u0000}~\u0003\u0002\u0001\u0000~\u0017\u0001\u0000\u0000\u0000"+
+		"\u007f\u0080\u0005\u0011\u0000\u0000\u0080\u0081\u0005\"\u0000\u0000\u0081"+
+		"\u0082\u0003\f\u0006\u0000\u0082\u0083\u0005\u0006\u0000\u0000\u0083\u0084"+
+		"\u0003 \u0010\u0000\u0084\u0085\u0005\u0006\u0000\u0000\u0085\u0086\u0003"+
+		"\"\u0011\u0000\u0086\u0087\u0005#\u0000\u0000\u0087\u0088\u0003\u0002"+
+		"\u0001\u0000\u0088\u0019\u0001\u0000\u0000\u0000\u0089\u008a\u0005\r\u0000"+
+		"\u0000\u008a\u008b\u0003\"\u0011\u0000\u008b\u001b\u0001\u0000\u0000\u0000"+
+		"\u008c\u008d\u0005\u001a\u0000\u0000\u008d\u0096\u0005\u0004\u0000\u0000"+
+		"\u008e\u0093\u0003\"\u0011\u0000\u008f\u0090\u0005\u0006\u0000\u0000\u0090"+
+		"\u0092\u0003\"\u0011\u0000\u0091\u008f\u0001\u0000\u0000\u0000\u0092\u0095"+
+		"\u0001\u0000\u0000\u0000\u0093\u0091\u0001\u0000\u0000\u0000\u0093\u0094"+
+		"\u0001\u0000\u0000\u0000\u0094\u0097\u0001\u0000\u0000\u0000\u0095\u0093"+
+		"\u0001\u0000\u0000\u0000\u0096\u008e\u0001\u0000\u0000\u0000\u0096\u0097"+
+		"\u0001\u0000\u0000\u0000\u0097\u0098\u0001\u0000\u0000\u0000\u0098\u0099"+
+		"\u0005\u0005\u0000\u0000\u0099\u001d\u0001\u0000\u0000\u0000\u009a\u009b"+
+		"\u0005\t\u0000\u0000\u009b\u009c\u0003\"\u0011\u0000\u009c\u001f\u0001"+
+		"\u0000\u0000\u0000\u009d\u009e\u0003\"\u0011\u0000\u009e\u009f\u0005\u0016"+
+		"\u0000\u0000\u009f\u00a0\u0003\"\u0011\u0000\u00a0\u00ae\u0001\u0000\u0000"+
+		"\u0000\u00a1\u00a2\u0003\"\u0011\u0000\u00a2\u00a3\u0005\u0017\u0000\u0000"+
+		"\u00a3\u00a4\u0003\"\u0011\u0000\u00a4\u00ae\u0001\u0000\u0000\u0000\u00a5"+
+		"\u00a6\u0003\"\u0011\u0000\u00a6\u00a7\u0005\u0018\u0000\u0000\u00a7\u00a8"+
+		"\u0003\"\u0011\u0000\u00a8\u00ae\u0001\u0000\u0000\u0000\u00a9\u00aa\u0003"+
+		"\"\u0011\u0000\u00aa\u00ab\u0005\u0019\u0000\u0000\u00ab\u00ac\u0003\""+
+		"\u0011\u0000\u00ac\u00ae\u0001\u0000\u0000\u0000\u00ad\u009d\u0001\u0000"+
+		"\u0000\u0000\u00ad\u00a1\u0001\u0000\u0000\u0000\u00ad\u00a5\u0001\u0000"+
+		"\u0000\u0000\u00ad\u00a9\u0001\u0000\u0000\u0000\u00ae!\u0001\u0000\u0000"+
+		"\u0000\u00af\u00b0\u0006\u0011\uffff\uffff\u0000\u00b0\u00b1\u0003$\u0012"+
+		"\u0000\u00b1\u00ba\u0001\u0000\u0000\u0000\u00b2\u00b3\n\u0003\u0000\u0000"+
+		"\u00b3\u00b4\u0005\u0012\u0000\u0000\u00b4\u00b9\u0003$\u0012\u0000\u00b5"+
+		"\u00b6\n\u0002\u0000\u0000\u00b6\u00b7\u0005\u0013\u0000\u0000\u00b7\u00b9"+
+		"\u0003$\u0012\u0000\u00b8\u00b2\u0001\u0000\u0000\u0000\u00b8\u00b5\u0001"+
+		"\u0000\u0000\u0000\u00b9\u00bc\u0001\u0000\u0000\u0000\u00ba\u00b8\u0001"+
+		"\u0000\u0000\u0000\u00ba\u00bb\u0001\u0000\u0000\u0000\u00bb#\u0001\u0000"+
+		"\u0000\u0000\u00bc\u00ba\u0001\u0000\u0000\u0000\u00bd\u00be\u0006\u0012"+
+		"\uffff\uffff\u0000\u00be\u00bf\u0003&\u0013\u0000\u00bf\u00c8\u0001\u0000"+
+		"\u0000\u0000\u00c0\u00c1\n\u0003\u0000\u0000\u00c1\u00c2\u0005\u0014\u0000"+
+		"\u0000\u00c2\u00c7\u0003&\u0013\u0000\u00c3\u00c4\n\u0002\u0000\u0000"+
+		"\u00c4\u00c5\u0005\u0015\u0000\u0000\u00c5\u00c7\u0003&\u0013\u0000\u00c6"+
+		"\u00c0\u0001\u0000\u0000\u0000\u00c6\u00c3\u0001\u0000\u0000\u0000\u00c7"+
+		"\u00ca\u0001\u0000\u0000\u0000\u00c8\u00c6\u0001\u0000\u0000\u0000\u00c8"+
+		"\u00c9\u0001\u0000\u0000\u0000\u00c9%\u0001\u0000\u0000\u0000\u00ca\u00c8"+
+		"\u0001\u0000\u0000\u0000\u00cb\u00cc\u0005\u0004\u0000\u0000\u00cc\u00cd"+
+		"\u0003\"\u0011\u0000\u00cd\u00ce\u0005\u0005\u0000\u0000\u00ce\u00d2\u0001"+
+		"\u0000\u0000\u0000\u00cf\u00d2\u0003\u001c\u000e\u0000\u00d0\u00d2\u0003"+
+		"(\u0014\u0000\u00d1\u00cb\u0001\u0000\u0000\u0000\u00d1\u00cf\u0001\u0000"+
+		"\u0000\u0000\u00d1\u00d0\u0001\u0000\u0000\u0000\u00d2\'\u0001\u0000\u0000"+
+		"\u0000\u00d3\u00d6\u0005\u001a\u0000\u0000\u00d4\u00d6\u0003*\u0015\u0000"+
+		"\u00d5\u00d3\u0001\u0000\u0000\u0000\u00d5\u00d4\u0001\u0000\u0000\u0000"+
+		"\u00d6)\u0001\u0000\u0000\u0000\u00d7\u00d8\u0007\u0000\u0000\u0000\u00d8"+
+		"+\u0001\u0000\u0000\u0000\u0014/8?CKQdgnuy\u0093\u0096\u00ad\u00b8\u00ba"+
+		"\u00c6\u00c8\u00d1\u00d5";
 	public static final ATN _ATN =
 		new ATNDeserializer().deserialize(_serializedATN.toCharArray());
 	static {

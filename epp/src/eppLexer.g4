@@ -19,8 +19,8 @@ FIN_BLOQUE: 'terminar';
 
 DEVOLVER: 'devolver';
 
-INI_LISTA: '{';
-FIN_LISTA: '}';
+LIZQ: '{';
+LDER: '}';
 
 // ----------- PALABRAS CLAVE -------------
 

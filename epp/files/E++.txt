@@ -1,0 +1,31 @@
+# Programa de ejemplo Epp que usa la mayoría de estructuras
+
+asignar contador = 0;P
+asignar limite   = 10;P
+asignar flag     = verdadero;P
+asignar mensaje  = "#Inicio del programa";P
+asignar pi       = 3.14;P
+
+asignar sumar(a, b) ->
+    devolver a + b + 5 + 6;P
+terminar
+
+# Condicional principal
+contador < limite ??? si ->
+    mostrar mensaje;P
+terminar
+no ->
+    mostrar "Límite alcanzado";P
+terminar
+
+# Bucle mientras
+contador < limite ??? mientras ->
+    contador = contador + 1;P
+    mostrar contador;P
+    sumar(contador, 1);P
+terminar
+
+# Bucle para
+para { asignar i = 0, i < 5, i + 1 } ->
+    mostrar i;P
+terminar

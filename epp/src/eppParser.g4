@@ -34,7 +34,7 @@ declaracion_simple: ASIGNAR asignacion_valor;
 
 declaracion_funcion: ASIGNAR asignacion_funcion;
 
-asignacion_valor: valor_arit IGUAL_ASIG expresion;
+asignacion_valor: valor IGUAL_ASIG expresion;
 
 asignacion_funcion:
 	ID PAR_IZQ (expresion (COMMA expresion)*)? PAR_DER bloque;
@@ -46,7 +46,7 @@ condicional: (comparacion | BOOLEANO) MARCA_COND SI bloque (
 mientras: (comparacion | BOOLEANO) MARCA_COND MIENTRAS bloque;
 
 para:
-	PARA declaracion_simple COMMA comparacion COMMA expresion bloque;
+	PARA LIZQ declaracion_simple COMMA comparacion COMMA expresion LDER bloque;
 
 // ------------- ACCIONES -----------------
 
@@ -79,14 +79,12 @@ termino:
 factor:
 	PAR_IZQ expresion PAR_DER	# FactorParentesis
 	| funcion					# FuncionFactor
-	| valor_arit				# FactorValor;
+	| valor						# FactorValor;
 
 // ------------- NIVEL ATÓMICO -------------
 
-// TODO: diferentes listas
-lista_arit:
-	INI_LISTA (valor_arit (COMMA valor_arit)*)? FIN_LISTA;
+valor: ID | literal;
 
-valor_arit: ID | literal;
+literal: ENTERO | FLOTANTE | BOOLEANO | CADENA;
 
-literal: ENTERO | FLOTANTE | HEXADECIMAL | BOOLEANO;
+// TODO: decidir si se queda o no el hexadecimal ^^^^

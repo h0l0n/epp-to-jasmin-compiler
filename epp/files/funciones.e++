@@ -1,0 +1,6 @@
+# funciones
+asignar suma(a, b) ->
+    devolver a + b ;P
+terminar
+
+asignar media = suma(a, b) / 2 ;P

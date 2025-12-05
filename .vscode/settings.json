@@ -3,6 +3,7 @@
     "e:\\UAH\\4\\Compiladores\\Lab\\final practice\\PL3\\lib\\antlr4-4.13.2-complete.jar"
   ],
   "java.project.sourcePaths": [
-    "csv\\src"
+    "csv\\src",
+    "epp\\src",
   ]
 }

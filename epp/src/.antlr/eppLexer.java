@@ -17,7 +17,7 @@ public class eppLexer extends Lexer {
 		new PredictionContextCache();
 	public static final int
 		FIN_INSTR=1, IGUAL_ASIG=2, MARCA_COND=3, PAR_IZQ=4, PAR_DER=5, COMMA=6, 
-		INI_BLOQUE=7, FIN_BLOQUE=8, DEVOLVER=9, INI_LISTA=10, FIN_LISTA=11, ASIGNAR=12, 
+		INI_BLOQUE=7, FIN_BLOQUE=8, DEVOLVER=9, LIZQ=10, LDER=11, ASIGNAR=12, 
 		MOSTRAR=13, SI=14, NO=15, MIENTRAS=16, PARA=17, MAS=18, MENOS=19, MULT=20, 
 		DIV=21, MAYOR=22, MENOR=23, IGUAL=24, DISTINTO=25, ID=26, HEXADECIMAL=27, 
 		FLOTANTE=28, ENTERO=29, CADENA=30, BOOLEANO=31, ESPACIOS=32, COMENTARIO_LINEA=33;
@@ -32,10 +32,10 @@ public class eppLexer extends Lexer {
 	private static String[] makeRuleNames() {
 		return new String[] {
 			"FIN_INSTR", "IGUAL_ASIG", "MARCA_COND", "PAR_IZQ", "PAR_DER", "COMMA", 
-			"INI_BLOQUE", "FIN_BLOQUE", "DEVOLVER", "INI_LISTA", "FIN_LISTA", "ASIGNAR", 
-			"MOSTRAR", "SI", "NO", "MIENTRAS", "PARA", "MAS", "MENOS", "MULT", "DIV", 
-			"MAYOR", "MENOR", "IGUAL", "DISTINTO", "ID", "HEXADECIMAL", "FLOTANTE", 
-			"FRACCION", "ENTERO", "CADENA", "ESCAPE", "BOOLEANO", "ESPACIOS", "COMENTARIO_LINEA"
+			"INI_BLOQUE", "FIN_BLOQUE", "DEVOLVER", "LIZQ", "LDER", "ASIGNAR", "MOSTRAR", 
+			"SI", "NO", "MIENTRAS", "PARA", "MAS", "MENOS", "MULT", "DIV", "MAYOR", 
+			"MENOR", "IGUAL", "DISTINTO", "ID", "HEXADECIMAL", "FLOTANTE", "FRACCION", 
+			"ENTERO", "CADENA", "ESCAPE", "BOOLEANO", "ESPACIOS", "COMENTARIO_LINEA"
 		};
 	}
 	public static final String[] ruleNames = makeRuleNames();
@@ -52,10 +52,10 @@ public class eppLexer extends Lexer {
 	private static String[] makeSymbolicNames() {
 		return new String[] {
 			null, "FIN_INSTR", "IGUAL_ASIG", "MARCA_COND", "PAR_IZQ", "PAR_DER", 
-			"COMMA", "INI_BLOQUE", "FIN_BLOQUE", "DEVOLVER", "INI_LISTA", "FIN_LISTA", 
-			"ASIGNAR", "MOSTRAR", "SI", "NO", "MIENTRAS", "PARA", "MAS", "MENOS", 
-			"MULT", "DIV", "MAYOR", "MENOR", "IGUAL", "DISTINTO", "ID", "HEXADECIMAL", 
-			"FLOTANTE", "ENTERO", "CADENA", "BOOLEANO", "ESPACIOS", "COMENTARIO_LINEA"
+			"COMMA", "INI_BLOQUE", "FIN_BLOQUE", "DEVOLVER", "LIZQ", "LDER", "ASIGNAR", 
+			"MOSTRAR", "SI", "NO", "MIENTRAS", "PARA", "MAS", "MENOS", "MULT", "DIV", 
+			"MAYOR", "MENOR", "IGUAL", "DISTINTO", "ID", "HEXADECIMAL", "FLOTANTE", 
+			"ENTERO", "CADENA", "BOOLEANO", "ESPACIOS", "COMENTARIO_LINEA"
 		};
 	}
 	private static final String[] _SYMBOLIC_NAMES = makeSymbolicNames();
