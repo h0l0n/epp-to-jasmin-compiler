@@ -46,7 +46,7 @@ condicional: (comparacion | BOOLEANO) MARCA_COND SI bloque (
 mientras: (comparacion | BOOLEANO) MARCA_COND MIENTRAS bloque;
 
 para:
-	PARA LIZQ declaracion_simple COMMA comparacion COMMA expresion LDER bloque;
+	PARA PAR_IZQ declaracion_simple COMMA comparacion COMMA expresion PAR_DER bloque;
 
 // ------------- ACCIONES -----------------
 

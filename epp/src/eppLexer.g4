@@ -19,9 +19,6 @@ FIN_BLOQUE: 'terminar';
 
 DEVOLVER: 'devolver';
 
-LIZQ: '{';
-LDER: '}';
-
 // ----------- PALABRAS CLAVE -------------
 
 ASIGNAR: 'asignar';

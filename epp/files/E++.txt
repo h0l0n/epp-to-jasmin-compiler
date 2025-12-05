@@ -26,6 +26,6 @@ contador < limite ??? mientras ->
 terminar
 
 # Bucle para
-para { asignar i = 0, i < 5, i + 1 } ->
+para ( asignar i = 0, i < 5, i + 1 ) ->
     mostrar i;P
 terminar

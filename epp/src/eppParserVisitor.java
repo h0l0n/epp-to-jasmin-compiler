@@ -197,17 +197,11 @@ public interface eppParserVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitFactorValor(eppParser.FactorValorContext ctx);
 	/**
-	 * Visit a parse tree produced by {@link eppParser#lista_arit}.
+	 * Visit a parse tree produced by {@link eppParser#valor}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
-	T visitLista_arit(eppParser.Lista_aritContext ctx);
-	/**
-	 * Visit a parse tree produced by {@link eppParser#valor_arit}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitValor_arit(eppParser.Valor_aritContext ctx);
+	T visitValor(eppParser.ValorContext ctx);
 	/**
 	 * Visit a parse tree produced by {@link eppParser#literal}.
 	 * @param ctx the parse tree
