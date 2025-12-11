@@ -34,7 +34,7 @@ declaracion_simple: ASIGNAR asignacion_valor;
 
 declaracion_funcion: ASIGNAR asignacion_funcion;
 
-asignacion_valor: valor IGUAL_ASIG expresion;
+asignacion_valor: ID IGUAL_ASIG expresion;
 
 asignacion_funcion:
 	ID PAR_IZQ (expresion (COMMA expresion)*)? PAR_DER bloque;
@@ -61,10 +61,7 @@ devolver: DEVOLVER expresion;
 // ------------- ARITMÉTICA ----------------
 
 comparacion:
-	expresion MAYOR expresion		# Mayor
-	| expresion MENOR expresion		# Menor
-	| expresion IGUAL expresion		# Igual
-	| expresion DISTINTO expresion	# Distinto;
+	left = expresion op = (MAYOR | MENOR | IGUAL | DISTINTO) right = expresion;
 
 expresion:
 	expresion MAS termino		# Mas

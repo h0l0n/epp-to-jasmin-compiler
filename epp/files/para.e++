@@ -1,4 +1,0 @@
-# bucle para
-para ( asignar a = 0, a > b,  a+1 ) ->
-    mostrar a;P
-terminar

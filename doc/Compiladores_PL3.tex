@@ -1,0 +1,2398 @@
+\documentclass[12pt,a4paper]{report}
+
+% ======= CONFIGURACIÓN DEL DOCUMENTO =======
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage[table,xcdraw]{xcolor} % incluye soporte para tablas y colores
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{subcaption} % para subfiguras
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{graphicx}   % para incluir imágenes
+\usepackage{caption}    % mejora las leyendas
+\usepackage{subcaption} % permite subfiguras
+\usepackage{float}      % para usar [H]
+\usepackage{listings}   % para código fuente
+
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+% ======= ESTILO DE TÍTULOS =======
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\Huge\color{blue!60!black}}
+  {\chaptername\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{blue!70!black}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{blue!50!black}}{\thesubsection}{1em}{}
+
+% ======= ENCABEZADO Y PIE DE PÁGINA =======
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyfoot[C]{\thepage}
+
+% ======= HIPERVÍNCULOS =======
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!70!black,
+    citecolor=blue!70!black
+}
+
+% ======= CONFIGURACIÓN DE LISTINGS =======
+\lstdefinelanguage{Jasmin}{
+    keywords={class, super, method, static, public, end, limit, stack, locals, return, istore, iload, fstore, fload, astore, aload, ldc, iadd, isub, imul, idiv, fadd, fsub, fmul, fdiv, invokestatic, invokevirtual, getstatic, if_icmplt, if_icmpgt, if_icmpge, if_icmple, if_icmpeq, if_icmpne, ifeq, ifne, goto, dup, swap, ireturn, areturn, fcmpl, iconst, iinc},
+    keywordstyle=\color{blue}\bfseries,
+    comment=[l]{;},
+    commentstyle=\color{green!60!black}\itshape,
+    string=[b]",
+    stringstyle=\color{red},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    tabsize=4,
+    showstringspaces=false
+}
+
+% Configuración para Java (estilo IDE moderno)
+\lstdefinestyle{JavaStyle}{
+    language=Java,
+    basicstyle=\ttfamily\small\color{black},
+    % Palabras clave en azul oscuro
+    keywordstyle=\color{blue!80!black}\bfseries,
+    % Comentarios en gris verdoso
+    commentstyle=\color{green!50!black}\itshape,
+    % Strings en naranja
+    stringstyle=\color{orange!90!black},
+    % Números de línea en gris claro
+    numberstyle=\tiny\color{gray},
+    % Tipos de datos y clases propias en cian/turquesa
+    emph={String, Integer, Boolean, Float, Double, Long, Character, List, Map, HashMap,
+          ArrayList, Set, Symbol, EppType, SymbolTable, CharStream, ParserRuleContext,
+          csvParser, eppParser, CsvSemanticError, WrongNumberOfFieldsError,
+          EmptyHeaderColumnError, EmptyFileError, DuplicatedHeaderColumn,
+          OperationTypeError, UndefinedSymbolError, SymbolRedeclarationError,
+          SymbolTypeError, IncompatibleTypesError, LiteralTypeError,
+          csvBaseVisitor, eppParserBaseVisitor, FieldContext, MyCsvVisitor,
+          SemanticVisitor, StringBuilder, ParseTree, IdentityHashMap, Interval},
+    emphstyle=\color{teal!80!black}\bfseries,
+    % Métodos importantes en violeta
+    emph={[2]visit, visitChildren, getText, trim, add, contains, resolve, define,
+          getType, setType, formatted, getStart, getLine, getErrores, size,
+          isEmpty, getFirst, stripTrailing, getOriginalLine, indexOfNth,
+          visitStructure, visitMas, visitMenos, visitProducto, visitDivision,
+          visitComparacion, visitDeclaracion_simple, visitAsignacion_valor,
+          visitLiteral, visitValor, getCharType, emitIntComparison, getCmpSuffix,
+          format, repeat, append, toString, sort, forEach, stream, map, collect},
+    emphstyle={[2]\color{purple!70!black}},
+    % Anotaciones en amarillo/dorado
+    emph={[3]Override, SuppressWarnings, Deprecated, FunctionalInterface},
+    emphstyle={[3]\color{orange!80!black}\bfseries},
+    % Palabras clave de Java moderno
+    morekeywords={record, sealed, var, permits, switch, case, default, instanceof, yield},
+    % Constantes y valores especiales en púrpura
+    emph={[4]true, false, null, INT, FLOAT, BOOL, STRING, ERROR},
+    emphstyle={[4]\color{purple}\bfseries},
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    tabsize=4,
+    showstringspaces=false,
+    % Configuración adicional para mejor apariencia
+    captionpos=b,
+    xleftmargin=2em,
+    framexleftmargin=1.5em,
+    rulecolor=\color{gray!30}
+}
+
+% Configuración para ANTLR (gramáticas)
+\lstdefinelanguage{ANTLR}{
+    keywords={grammar, options, fragment, import, lexer, parser, returns, locals, throws, catch, finally},
+    keywordstyle=\color{blue}\bfseries,
+    comment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    commentstyle=\color{green!60!black}\itshape,
+    string=[b]',
+    stringstyle=\color{red},
+    % Tokens léxicos (en mayúsculas) con color distintivo
+    emph={FIN_INSTR, IGUAL_ASIG, MARCA_COND, PAR_IZQ, PAR_DER, COMMA, INI_BLOQUE, FIN_BLOQUE,
+          DEVOLVER, ASIGNAR, MOSTRAR, SI, NO, MIENTRAS, PARA, MAS, MENOS, MULT, DIV,
+          MAYOR, MENOR, IGUAL, DISTINTO, BOOLEANO, ID, HEXADECIMAL, FLOTANTE, FRACCION,
+          ENTERO, CADENA, ESCAPE, ESPACIOS, COMENTARIO_LINEA, QUOTED, UNQUOTED, SEMICOLON,
+          BAR, NEWLINE, WS, ESC, EOF},
+    emphstyle=\color{purple}\bfseries,
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    tabsize=4,
+    showstringspaces=false
+}
+
+% Configuración para JSON
+\lstdefinelanguage{JSON}{
+    keywords={true, false, null},
+    keywordstyle=\color{blue}\bfseries,
+    string=[b]",
+    stringstyle=\color{orange!90!black},
+    comment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    commentstyle=\color{green!60!black}\itshape,
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    tabsize=2,
+    showstringspaces=false,
+    literate=
+        *{0}{{{\color{purple}0}}}{1}
+         {1}{{{\color{purple}1}}}{1}
+         {2}{{{\color{purple}2}}}{1}
+         {3}{{{\color{purple}3}}}{1}
+         {4}{{{\color{purple}4}}}{1}
+         {5}{{{\color{purple}5}}}{1}
+         {6}{{{\color{purple}6}}}{1}
+         {7}{{{\color{purple}7}}}{1}
+         {8}{{{\color{purple}8}}}{1}
+         {9}{{{\color{purple}9}}}{1}
+         {:}{{{\color{gray}{:}}}}{1}
+         {,}{{{\color{gray}{,}}}}{1}
+         {\{}{{{\color{teal}{\{}}}}{1}
+         {\}}{{{\color{teal}{\}}}}}{1}
+         {[}{{{\color{teal}{[}}}}{1}
+         {]}{{{\color{teal}{]}}}}{1}
+}
+
+% ======= ESTILOS DEFINIDOS =======
+
+% Estilo para ANTLR
+\lstdefinestyle{ANTLRStyle}{
+    language=ANTLR,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{green!60!black}\itshape,
+    stringstyle=\color{red},
+    emphstyle=\color{purple}\bfseries,
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    tabsize=4,
+    showstringspaces=false
+}
+
+% Estilo para Jasmin
+\lstdefinestyle{JasminStyle}{
+    language=Jasmin,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{green!60!black}\itshape,
+    stringstyle=\color{red},
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    tabsize=4,
+    showstringspaces=false
+}
+
+% Estilo para JSON
+\lstdefinestyle{JSONStyle}{
+    language=JSON,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{green!60!black}\itshape,
+    stringstyle=\color{orange!90!black},
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    tabsize=2,
+    showstringspaces=false
+}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    numbers=left,
+    numberstyle=\tiny,
+    tabsize=4,
+    showstringspaces=false
+}
+
+% ======= DOCUMENTO =======
+\begin{document}
+
+% ======= PORTADA ELEGANTE Y PROFESIONAL =======
+\begin{titlepage}
+\newgeometry{top=2.5cm,bottom=2.5cm,left=3cm,right=3cm}
+
+\begin{tikzpicture}[remember picture,overlay]
+  % Círculo decorativo translúcido
+  \fill[blue!20!white,opacity=0.2] (3.5,-5) circle (8cm);
+  % Banda lateral azul
+  \fill[blue!60!black] (0,0) rectangle (3,\paperheight);
+\end{tikzpicture}
+
+% Espaciado general
+\vspace*{2cm}
+
+% ======= CABECERA UNIVERSIDAD =======
+\begin{flushright}
+{\Large \textbf{Universidad de Alcalá}}\\[2pt]
+{\large Grado en Ingeniería de Computadores}\\[1pt]
+\rule{0.8\textwidth}{0.4pt}
+\end{flushright}
+
+\vspace{3.5cm}
+
+% ======= TÍTULO PRINCIPAL =======
+\begin{flushright}
+{\Huge \bfseries Práctica 3: \\[5pt]
+Generación de código intermedio}\\[0.5cm]
+{\Large \textit{Compilador del lenguaje E++ a código intermedio Jasmin para la JVM}}\\[1cm]
+\end{flushright}
+
+% ======= BLOQUE INFORMATIVO =======
+\vfill
+\begin{flushright}
+\textbf{Autor:} Daniel Godoy Velles \\[3pt]
+\textbf{Asignatura:} Compiladores\\[3pt]
+\textbf{Profesor:} Marçal Mora Cantallops \\[3pt]
+\end{flushright}
+
+\vspace{1cm}
+
+% ======= PIE DE PÁGINA DECORATIVO =======
+\begin{flushright}
+\textcolor{gray!50}{\textit{Curso académico 2025 / 2026}}
+\end{flushright}
+
+\restoregeometry
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                INTRODUCCION                                  %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Introducción}
+
+\section{Objetivos de la práctica}
+
+Los objetivos principales de esta práctica son:
+
+\begin{itemize}
+  \item Comprender el proceso de generación de código intermedio en un compilador.
+  \item Implementar un generador de código que traduzca programas escritos en el lenguaje E++ a código intermedio Jasmin.
+  \item Familiarizarse con la arquitectura de la máquina virtual de Java (JVM) y su conjunto de instrucciones.
+  \item Aplicar técnicas de análisis semántico para garantizar la corrección de tipos durante la compilación.
+  \item Gestionar recursos de la máquina virtual como variables locales y la pila de operandos.
+  \item Implementar estructuras de control y expresiones mediante saltos condicionales y manipulación de la pila.
+  \item Generar representaciones JSON de archivos CSV mediante análisis sintáctico y semántico.
+\end{itemize}
+
+\section{Contexto de la práctica}
+
+Esta práctica constituye la culminación del trabajo realizado en las prácticas anteriores. Partiendo de la gramática del lenguaje E++ desarrollada en la Práctica 2, se implementa ahora la fase de generación de código intermedio, completando así las fases principales de un compilador:
+
+\begin{enumerate}
+  \item \textbf{Análisis léxico}: Reconocimiento de tokens del lenguaje.
+  \item \textbf{Análisis sintáctico}: Construcción del árbol sintáctico abstracto (AST).
+  \item \textbf{Análisis semántico}: Verificación de tipos y gestión de símbolos.
+  \item \textbf{Generación de código}: Traducción a código intermedio Jasmin.
+\end{enumerate}
+
+\section{Elecciones de implementación}
+
+La presente práctica se encuentra desarrollada en Visual Studio Code con el plugin \textit{ANTLR4 grammar syntax support} en Java 25. Se ha elegido Jasmin como lenguaje de código intermedio por su naturaleza legible y su estrecha relación con el bytecode de la JVM, lo que facilita la comprensión del proceso de compilación y la depuración del código generado.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                          PARTE 1: CSV A JSON                                 %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Parte 1: Procesamiento de archivos CSV}
+
+\section{Introducción al problema}
+
+El objetivo de esta primera parte es desarrollar un analizador de archivos CSV capaz de transformarlos en una representación JSON estructurada, al tiempo que detecta y reporta errores semánticos en el formato del archivo.
+
+Un archivo CSV (Comma-Separated Values) es un formato de texto plano utilizado para almacenar datos tabulares. Si bien el formato es conceptualmente simple, presenta varios desafíos:
+
+\begin{itemize}
+  \item Múltiples separadores posibles (coma, punto y coma, barra vertical).
+  \item Campos que pueden contener el separador si están entrecomillados.
+  \item Validación de consistencia estructural (mismo número de campos por fila).
+  \item Validación semántica del encabezado (columnas únicas y no vacías).
+\end{itemize}
+
+\section{Decisiones de diseño de la gramática}
+
+\subsection{Gramática completa}
+
+A continuación se presenta la gramática completa del analizador CSV:
+
+\begin{lstlisting}[style=ANTLRStyle, caption=Gramática completa CSV (csv.g4)]
+grammar csv;
+
+structure: semi_file | comma_file | bar_file;
+
+// tipos de archivos (un separador por archivo)
+semi_file: header = semi_header content = semi_content EOF;
+comma_file: header = comma_header content = comma_content EOF;
+bar_file: header = bar_header content = bar_content EOF;
+
+// tipos de encabezado
+semi_header: semi_line NEWLINE;
+comma_header: comma_line NEWLINE;
+bar_header: bar_line NEWLINE;
+
+// tipos de contenido
+semi_content: (semi_line NEWLINE)* semi_line?;
+comma_content: (comma_line NEWLINE)* comma_line?;
+bar_content: (bar_line NEWLINE)* bar_line?;
+
+// tipos de linea, si no hay minimo un separador, no se considera csv
+semi_line: field (SEMICOLON field)+;
+comma_line: field (COMMA field)+;
+bar_line: field (BAR field)+;
+
+field: (UNQUOTED | QUOTED)?;
+
+// terminales
+QUOTED: '"' ( ESC | . | NEWLINE)*? '"';
+UNQUOTED: (~[;\n\r",|])+;
+SEMICOLON: ';';
+COMMA: ',';
+BAR: '|';
+NEWLINE: [\r\n]+;
+WS: [ \t]+ -> skip; // espacio en blanco y tabulacion
+
+// fragments
+fragment ESC: '\\' [bnrt"\\];
+\end{lstlisting}
+
+\subsection{Separación estricta de tipos de archivo}
+
+Una decisión fundamental en el diseño de la gramática es la separación estricta de los tres tipos de archivos CSV según su separador:
+
+Esta decisión garantiza que un archivo CSV utilice un único tipo de separador de forma consistente. No se permite mezclar separadores dentro del mismo archivo:
+
+\begin{verbatim}
+nombre;edad;ciudad     ; Válido
+Juan;25;Madrid
+María;30;Barcelona
+
+nombre,edad;ciudad     ; Inválido (mezcla coma y punto y coma)
+Juan,25;Madrid
+\end{verbatim}
+
+\subsubsection{Justificación}
+
+Si bien es técnicamente posible permitir múltiples separadores mediante una gramática más permisiva, se ha optado por esta restricción por las siguientes razones:
+
+\begin{enumerate}
+  \item \textbf{Detección temprana de errores}: La inconsistencia en el uso de separadores suele indicar un error del usuario o un problema en la generación del archivo.
+  \item \textbf{Simplicidad del análisis}: Al conocer el separador desde el inicio, el proceso de parsing es más eficiente y el código generado es más claro.
+  \item \textbf{Conformidad con estándares}: La mayoría de herramientas profesionales (Excel, pandas, etc.) asumen un único separador por archivo.
+  \item \textbf{Facilitación del análisis semántico}: No es necesario implementar lógica adicional para detectar cambios de separador entre líneas.
+\end{enumerate}
+
+Esta decisión convierte lo que podría ser un error semántico (mezcla de separadores) en un error sintáctico, delegando la responsabilidad al parser y simplificando el visitor.
+
+\subsection{Estructura de tres niveles}
+
+La gramática organiza cada tipo de archivo en tres niveles jerárquicos:
+
+\begin{lstlisting}[style=ANTLRStyle, caption=Estructura de tres niveles]
+semi_file: header = semi_header content = semi_content EOF;
+semi_header: semi_line NEWLINE;
+semi_content: (semi_line NEWLINE)* semi_line?;
+semi_line: field (SEMICOLON field)+;
+\end{lstlisting}
+
+\begin{enumerate}
+  \item \textbf{Nivel archivo} (\texttt{semi\_file}): Estructura completa con encabezado obligatorio y contenido opcional.
+  \item \textbf{Nivel sección} (\texttt{semi\_header}, \texttt{semi\_content}): Diferencia entre la primera línea (encabezado) y el resto (contenido).
+  \item \textbf{Nivel línea} (\texttt{semi\_line}): Secuencia de campos separados.
+\end{enumerate}
+
+\subsubsection{Encabezado obligatorio}
+
+La gramática exige que todo archivo CSV comience con un encabezado:
+
+\begin{verbatim}
+semi_header: semi_line NEWLINE;
+\end{verbatim}
+
+Esta decisión refleja el caso de uso más común de archivos CSV: almacenar datos tabulares con columnas nombradas. Un archivo sin encabezado sería sintácticamente inválido.
+
+\subsubsection{Última línea sin salto de línea}
+
+La regla de contenido permite que la última línea no tenga salto de línea:
+
+\begin{lstlisting}[style=ANTLRStyle]
+semi_content: (semi_line NEWLINE)* semi_line?;
+\end{lstlisting}
+
+Esto acomoda archivos generados por editores de texto que no añaden un salto de línea final, evitando errores sintácticos innecesarios.
+
+\subsection{Definición de campo}
+
+La regla \texttt{field} acepta campos vacíos, entrecomillados o sin comillas:
+
+\begin{lstlisting}[style=ANTLRStyle]
+field: (UNQUOTED | QUOTED)?;
+
+QUOTED: '"' ( ESC | . | NEWLINE)*? '"';
+UNQUOTED: (~[;\n\r",|])+;
+\end{lstlisting}
+
+\subsubsection{Campos entrecomillados}
+
+El token \texttt{QUOTED} permite:
+
+\begin{itemize}
+  \item Incluir el separador dentro del campo: \verb|"Apellido, Nombre"|
+  \item Incluir saltos de línea dentro del campo: \verb|"Línea 1\nLínea 2"|
+  \item Usar secuencias de escape: \verb|"Dijo: \"Hola\""|
+\end{itemize}
+
+Esta capacidad es esencial para datos reales que pueden contener texto libre con puntuación.
+
+\subsubsection{Campos sin comillas}
+
+El token \texttt{UNQUOTED} acepta cualquier secuencia de caracteres que no sea un separador o salto de línea. Esto permite flexibilidad para campos simples sin necesidad de entrecomillarlos.
+
+\subsubsection{Campos vacíos}
+
+La opcionalidad del campo (\texttt{?}) permite columnas vacías:
+
+\begin{verbatim}
+nombre;edad;ciudad
+Juan;25;
+María;;Barcelona
+\end{verbatim}
+
+Esta decisión facilita el procesamiento de datos incompletos, que son comunes en escenarios reales.
+
+\subsection{Requisito de múltiples campos}
+
+Todas las reglas de línea exigen al menos dos campos:
+
+\begin{lstlisting}[style=ANTLRStyle]
+semi_line: field (SEMICOLON field)+;
+\end{lstlisting}
+
+El operador \texttt{+} garantiza que haya al menos un separador y, por tanto, al menos dos campos. Una línea con un único campo sería sintácticamente inválida.
+
+\subsubsection{Justificación}
+
+Un archivo con una sola columna no tiene sentido como CSV; sería simplemente un archivo de texto con una línea por valor. Esta restricción sintáctica evita ambigüedades y garantiza que el archivo tenga estructura tabular.
+
+\section{Análisis semántico del CSV}
+
+El análisis semántico del CSV se implementa en la clase \texttt{MyCsvVisitor}, que recorre el AST generado por el parser y realiza tres validaciones principales.
+
+\subsection{Estructura del visitor}
+
+La clase \texttt{MyCsvVisitor} extiende \texttt{csvBaseVisitor<String>} y mantiene el estado del procesamiento:
+
+\begin{lstlisting}[style=JavaStyle, caption=Estructura básica de MyCsvVisitor]
+import org.antlr.v4.runtime.CharStream;
+import java.util.ArrayList;
+import java.util.List;
+
+public class MyCsvVisitor extends csvBaseVisitor<String> {
+    private final CharStream input;
+    List<String> columns = new ArrayList<>();
+    List<CsvSemanticError> errores = new ArrayList<>();
+
+    public MyCsvVisitor(CharStream input) {
+        this.input = input;
+    }
+
+    public List<CsvSemanticError> getErrores() {
+        return errores;
+    }
+}
+\end{lstlisting}
+
+\subsection{Detección de archivo vacío}
+
+El método \texttt{visitStructure} verifica si el archivo está completamente vacío:
+
+\begin{lstlisting}[style=JavaStyle]
+@Override
+public String visitStructure(csvParser.StructureContext ctx) {
+    String fileContent = ctx.getText();
+    if (!fileContent.isEmpty())
+        return visitChildren(ctx);
+
+    errores.add(new EmptyFileError(0, 0));
+    return "";
+}
+\end{lstlisting}
+
+Esta validación ocurre en el nodo raíz del AST, antes de intentar procesar cualquier estructura interna. Un archivo vacío es semánticamente inválido porque no contiene ni siquiera un encabezado.
+
+\subsection{Validación del encabezado}
+
+El encabezado es la parte más crítica del archivo CSV, ya que define la estructura de todos los datos posteriores. Se realizan dos validaciones:
+
+\subsubsection{Detección de columnas vacías}
+
+Una columna del encabezado no puede estar vacía, ya que no tendría sentido referenciar esa columna en el JSON resultante:
+
+\begin{verbatim}
+nombre;;edad        ; Inválido (segunda columna vacía)
+Juan;López;25
+\end{verbatim}
+
+El código correspondiente:
+
+\begin{lstlisting}[style=JavaStyle]
+for (int i = 0; i < fieldCtxs.size(); i++) {
+    csvParser.FieldContext fieldCtx = fieldCtxs.get(i);
+    String colName = fieldCtx.getText().trim();
+
+    columns.add(colName);
+    if (colName.isEmpty()) {
+        emptyColumns.add(i);
+    }
+}
+
+if (!emptyColumns.isEmpty()) {
+    int col = indexOfNth(originalLine, separator,
+                         emptyColumns.getFirst());
+    errores.add(new EmptyHeaderColumnError(
+        headerCtx.getStart().getLine(), col, originalLine));
+}
+\end{lstlisting}
+
+Se acumulan todas las columnas vacías y se reporta un único error señalando la primera columna problemática. Esto evita inundar al usuario con múltiples errores relacionados.
+
+\subsubsection{Detección de columnas duplicadas}
+
+No se permiten columnas con el mismo nombre, ya que el JSON resultante utiliza los nombres de columna como claves de objetos, y las claves duplicadas son inválidas:
+
+\begin{verbatim}
+nombre;edad;nombre       ; Inválido (nombre duplicado)
+Juan;25;López
+\end{verbatim}
+
+El código completo del manejador del encabezado es:
+
+\begin{lstlisting}[style=JavaStyle, caption=Validación del encabezado (MyCsvVisitor.java)]
+private void handlerHeader(ParserRuleContext headerCtx,
+                          List<csvParser.FieldContext> fieldCtxs,
+                          char separator) {
+    String originalLine = getOriginalLine(headerCtx).stripTrailing();
+
+    List<String> columns = new ArrayList<>();
+    List<Integer> emptyColumns = new ArrayList<>();
+
+    for (int i = 0; i < fieldCtxs.size(); i++) {
+        csvParser.FieldContext fieldCtx = fieldCtxs.get(i);
+        String colName = fieldCtx.getText().trim();
+
+        // si existe, anadir error de duplicidad
+        if (columns.contains(colName)) {
+            errores.add(
+                new DuplicatedHeaderColumn(
+                    headerCtx.getStart().getLine(),
+                    indexOfNth(originalLine, separator, i),
+                    originalLine));
+        }
+
+        columns.add(colName);
+        if (colName.isEmpty()) {
+            emptyColumns.add(i);
+        }
+    }
+
+    // si hay vacias, registrar error
+    if (!emptyColumns.isEmpty()) {
+        int col = indexOfNth(originalLine, separator,
+                            emptyColumns.getFirst());
+
+        errores.add(new EmptyHeaderColumnError(
+            headerCtx.getStart().getLine(),
+            col,
+            originalLine));
+    }
+
+    this.columns = columns;
+}
+
+private int indexOfNth(String text, char ch, int n) {
+    if (n == 0)
+        return 0;
+
+    int count = 0;
+    for (int i = 0; i < text.length(); i++) {
+        if (text.charAt(i) == ch) {
+            count++;
+            if (count == n) {
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+\end{lstlisting}
+
+Se verifica la duplicidad antes de añadir la columna a la lista. Esto permite detectar todas las duplicidades, no solo la primera.
+
+\subsection{Validación del contenido}
+
+Para cada línea de contenido, se verifica que el número de campos coincida con el número de columnas del encabezado:
+
+\begin{lstlisting}[style=JavaStyle]
+private String formatLine(List<csvParser.FieldContext> fields,
+                          ParserRuleContext ctx, boolean isHeader) {
+    if (isHeader)
+        return "";
+
+    if (fields.size() != columns.size()) {
+        int line = ctx.getStart().getLine();
+        String originalLine = getOriginalLine(ctx);
+        int lastChar = originalLine.length() + 1;
+
+        errores.add(new WrongNumberOfFieldsError(
+            line, lastChar, columns.size(),
+            fields.size(), originalLine));
+        return "";
+    }
+
+    // Generar JSON para línea válida...
+}
+\end{lstlisting}
+
+Esta validación asegura la coherencia estructural del archivo. Una línea con más o menos campos de los esperados indica:
+
+\begin{itemize}
+  \item Un separador olvidado o añadido por error.
+  \item Datos faltantes o adicionales.
+  \item Un error en la generación del archivo.
+\end{itemize}
+
+\subsubsection{Posicionamiento del error}
+
+El error se señala al final de la línea (\texttt{lastChar = originalLine.length() + 1}), ya que no es posible determinar con precisión qué campo falta o sobra sin información adicional.
+
+\section{Generación de JSON}
+
+Una vez validado el archivo CSV, el visitor genera una representación JSON estructurada.
+
+\subsection{Estructura del JSON generado}
+
+El formato de salida es un array de objetos, donde cada objeto representa una fila del CSV:
+
+\begin{verbatim}
+[
+  { nombre: 'Juan', edad: '25', ciudad: 'Madrid' },
+  { nombre: 'María', edad: '30', ciudad: 'Barcelona' }
+]
+\end{verbatim}
+
+Esta representación es directamente utilizable en JavaScript y compatible con la mayoría de herramientas de procesamiento de datos.
+
+\subsection{Asociación de columnas y valores}
+
+El método \texttt{formatLine} construye cada objeto JSON asociando nombres de columna con valores de campo:
+
+\begin{lstlisting}[style=JavaStyle, caption=Generación de objetos JSON (MyCsvVisitor.java)]
+private String formatLine(List<csvParser.FieldContext> fields,
+                         ParserRuleContext ctx, boolean isHeader) {
+    if (isHeader)
+        return "";
+
+    if (fields.size() != columns.size()) {
+        int line = ctx.getStart().getLine();
+        String originalLine = getOriginalLine(ctx);
+        int lastChar = originalLine.length() + 1;
+
+        errores.add(
+            new WrongNumberOfFieldsError(
+                line,
+                lastChar,
+                columns.size(),
+                fields.size(),
+                originalLine));
+        return "";
+    }
+
+    StringBuilder sb = new StringBuilder("{ ");
+
+    for (int i = 0; i < columns.size(); i++) {
+        if (i > 0) {
+            sb.append(",\n  ");
+        }
+        sb.append(columns.get(i))
+            .append(": '")
+            .append(fields.get(i).getText().trim())
+            .append("'");
+    }
+
+    sb.append(" }");
+    return sb.toString();
+}
+
+private String getOriginalLine(ParserRuleContext ctx) {
+    return input.getText(
+        new Interval(
+            ctx.getStart().getStartIndex(),
+            ctx.getStop().getStopIndex()));
+}
+\end{lstlisting}
+
+Los nombres de columna se toman de la lista \texttt{columns} almacenada durante el procesamiento del encabezado. Esto garantiza que todas las filas utilicen los mismos nombres de columna, independientemente del contenido de cada fila.
+
+\subsection{Tratamiento de campos vacíos}
+
+Los campos vacíos se representan como cadenas vacías en el JSON:
+
+\begin{verbatim}
+nombre;edad;ciudad
+Juan;25;
+María;;Barcelona
+
+[
+  { nombre: 'Juan', edad: '25', ciudad: '' },
+  { nombre: 'María', edad: '', ciudad: 'Barcelona' }
+]
+\end{verbatim}
+
+Esta decisión mantiene la estructura del objeto JSON consistente, facilitando el procesamiento posterior.
+
+\section{Sistema de errores}
+
+\subsection{Jerarquía de errores semánticos}
+
+Se definen cuatro tipos de errores semánticos mediante una interfaz sellada:
+
+\begin{lstlisting}[style=JavaStyle, caption=Interfaz de errores semánticos CSV (CsvSemanticError.java)]
+// sealed da exahustividad en switches
+public sealed interface CsvSemanticError
+        permits
+        WrongNumberOfFieldsError,
+        EmptyHeaderColumnError,
+        EmptyFileError,
+        DuplicatedHeaderColumn {
+
+    int line();
+
+    int col();
+
+    String message();
+}
+\end{lstlisting}
+
+Los cuatro tipos de errores implementados son:
+
+\begin{itemize}
+  \item \texttt{EmptyFileError}: Archivo completamente vacío.
+  \item \texttt{EmptyHeaderColumnError}: Columna del encabezado sin nombre.
+  \item \texttt{DuplicatedHeaderColumn}: Columnas con nombres duplicados.
+  \item \texttt{WrongNumberOfFieldsError}: Fila con número incorrecto de campos.
+\end{itemize}
+
+\subsection{Reporte de errores con contexto}
+
+Los errores se reportan con información de posición y contexto:
+
+\begin{verbatim}
+[Empty header column] Column name is empty
+(Line 1, Col 7)
+nombre;;edad
+       ^
+
+[Wrong number of fields] Expected 3 fields, found 2
+(Line 3, Col 15)
+María;30
+               ^
+\end{verbatim}
+
+El método \texttt{formatLineWithArrow} genera esta representación visual:
+
+\begin{lstlisting}[style=JavaStyle]
+private static String formatLineWithArrow(String label, int line,
+                                          int col, String originalLine) {
+    String pointer = " ".repeat(Math.max(0, col)) + "^";
+
+    return String.format(
+        "%s\n(Line %d, Col %d)\n%s\n%s\n",
+        label, line, col, originalLine, pointer);
+}
+\end{lstlisting}
+
+La flecha (\texttt{\^}) apunta a la posición exacta del error, facilitando su localización.
+
+\subsection{Continuación tras errores}
+
+El visitor continúa procesando el archivo incluso después de detectar errores. Esto permite reportar múltiples problemas en una sola ejecución, mejorando la experiencia del usuario.
+
+Las líneas con errores no se incluyen en el JSON de salida, pero el procesamiento continúa para detectar errores en líneas posteriores.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                    PARTE 2: COMPILADOR E++ A JASMIN                          %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Parte 2: Compilador de E++ a Jasmin}
+
+\section{Arquitectura del compilador}
+
+\subsection{Visión general}
+
+El compilador de E++ a Jasmin sigue una arquitectura de múltiples pasadas sobre el árbol sintáctico abstracto. La clase principal \texttt{SemanticVisitor} extiende \texttt{eppParserBaseVisitor<String>}, donde el tipo genérico \texttt{String} representa el código Jasmin generado en cada visita de un nodo del AST.
+
+\subsection{Gramática del lenguaje E++}
+
+El lenguaje E++ está definido mediante dos gramáticas ANTLR: una para el análisis léxico y otra para el análisis sintáctico.
+
+\subsubsection{Gramática léxica}
+
+\begin{lstlisting}[style=ANTLRStyle, caption=Gramática léxica de E++ (eppLexer.g4)]
+lexer grammar eppLexer;
+
+// ----------- SIMBOLOS -------------------
+FIN_INSTR: ';P'; // fin de instruccion
+IGUAL_ASIG: '='; // solo de asignacion
+MARCA_COND: '???'; // marcador de condicion del if
+
+PAR_IZQ: '(';
+PAR_DER: ')';
+COMMA: ',';
+
+INI_BLOQUE: '->';
+FIN_BLOQUE: 'terminar';
+
+DEVOLVER: 'devolver';
+
+// ----------- PALABRAS CLAVE -------------
+
+ASIGNAR: 'asignar';
+MOSTRAR: 'mostrar';
+SI: 'si';
+NO: 'no';
+MIENTRAS: 'mientras';
+PARA: 'para';
+
+// ----------- OPERADORES ARITMETICOS -----
+
+MAS: '+';
+MENOS: '-';
+MULT: '*';
+DIV: '/';
+
+// ----------- COMPARADORES ---------------
+
+MAYOR: '>';
+MENOR: '<';
+IGUAL: '==';
+DISTINTO: '!=';
+
+// ----------- IDENTIFICADOR --------------
+
+BOOLEANO: 'verdadero' | 'falso';
+ID: [A-Za-z_][A-Za-z0-9_]*; // variable o constante
+
+// ----------- NUMEROS Y CADENAS ----------
+
+HEXADECIMAL: '0x' [0-9]+;
+
+FLOTANTE: '.' FRACCION | [1-9][0-9]* '.' FRACCION;
+
+fragment FRACCION: [0-9]* [1-9];
+
+ENTERO: [1-9][0-9]* | '0';
+
+CADENA: '"' (ESCAPE | .)*? '"';
+
+fragment ESCAPE: '\\' [bnrt"\\];
+
+// ----------- ESPACIOS Y COMENTARIOS -----
+
+ESPACIOS: [ \t\r\n]+ -> skip;
+
+COMENTARIO_LINEA: '#' ~[\r\n]* -> skip;
+\end{lstlisting}
+
+\subsubsection{Gramática sintáctica}
+
+\begin{lstlisting}[style=ANTLRStyle, caption=Gramática sintáctica de E++ (eppParser.g4)]
+parser grammar eppParser;
+
+options {
+    tokenVocab = eppLexer;
+}
+
+// ----------- NIVEL SUPERIOR -------------
+
+programa: instruccion* EOF;
+
+bloque: INI_BLOQUE instruccion* FIN_BLOQUE;
+
+instruccion: instruccion_simple | instruccion_bloque;
+
+instruccion_simple: (declaracion_simple | sentencia) FIN_INSTR;
+
+instruccion_bloque:
+    condicional
+    | declaracion_funcion
+    | mientras
+    | para;
+
+sentencia: asignacion_valor | devolver | funcion | impresion;
+
+// ------------- NIVEL INTERMEDIO ---------
+
+declaracion_simple: ASIGNAR asignacion_valor;
+
+declaracion_funcion: ASIGNAR asignacion_funcion;
+
+asignacion_valor: ID IGUAL_ASIG expresion;
+
+asignacion_funcion:
+    ID PAR_IZQ (expresion (COMMA expresion)*)? PAR_DER bloque;
+
+condicional: (comparacion | BOOLEANO) MARCA_COND SI bloque (
+        NO bloque
+    )?;
+
+mientras: (comparacion | BOOLEANO) MARCA_COND MIENTRAS bloque;
+
+para:
+    PARA PAR_IZQ declaracion_simple COMMA comparacion COMMA expresion PAR_DER bloque;
+
+// ------------- ACCIONES -----------------
+
+impresion: MOSTRAR expresion;
+
+// ------------- NIVEL BAJO ----------------
+
+funcion: ID PAR_IZQ (expresion (COMMA expresion)*)? PAR_DER;
+
+devolver: DEVOLVER expresion;
+
+// ------------- ARITMETICA ----------------
+
+comparacion:
+    left = expresion op = (MAYOR | MENOR | IGUAL | DISTINTO) right = expresion;
+
+expresion:
+    expresion MAS termino       # Mas
+    | expresion MENOS termino   # Menos
+    | termino                   # ExprTermino;
+
+termino:
+    termino MULT factor     # Producto
+    | termino DIV factor    # Division
+    | factor                # TermFactor;
+
+factor:
+    PAR_IZQ expresion PAR_DER   # FactorParentesis
+    | funcion                   # FuncionFactor
+    | valor                     # FactorValor;
+
+// ------------- NIVEL ATOMICO -------------
+
+valor: ID | literal;
+
+literal: ENTERO | FLOTANTE | BOOLEANO | CADENA;
+\end{lstlisting}
+
+\subsection{Componentes principales}
+
+\subsubsection{SemanticVisitor}
+
+La clase \texttt{SemanticVisitor} es el núcleo del compilador. Implementa el patrón Visitor de ANTLR para recorrer el AST y genera simultáneamente:
+
+\begin{itemize}
+  \item Código intermedio Jasmin.
+  \item Información de tipos para cada nodo del AST.
+  \item Errores semánticos detectados durante la compilación.
+\end{itemize}
+
+Esta clase mantiene el estado del compilador mediante los siguientes atributos:
+
+\begin{itemize}
+  \item \texttt{\_input}: Flujo de caracteres del archivo fuente, utilizado para reportar errores con información contextual.
+  \item \texttt{\_table}: Tabla de símbolos que gestiona las declaraciones de variables.
+  \item \texttt{\_types}: Mapa que asocia cada nodo del AST con su tipo inferido.
+  \item \texttt{\_errors}: Lista de errores semánticos detectados.
+  \item \texttt{\_nextLocalSlot}: Contador para asignar posiciones (slots) a las variables locales.
+  \item \texttt{\_nextLabelNumber}: Contador para generar etiquetas únicas en las instrucciones de salto.
+\end{itemize}
+
+\subsubsection{SymbolTable}
+
+La tabla de símbolos implementa un diccionario que asocia identificadores con objetos de tipo \texttt{Symbol}. Su diseño es intencionadamente simple, consistente en un único ámbito global, dado que el lenguaje E++ en su versión actual no soporta anidamiento de ámbitos más allá del bloque global del programa.
+
+\begin{lstlisting}[style=JavaStyle, caption=Tabla de símbolos (SymbolTable.java)]
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class SymbolTable {
+    private final Map<String, Symbol> _symbols = new HashMap<>();
+
+    /**
+     * Define un simbolo dentro de la tabla de simbolos.
+     * Devuelve True si se ha anadido correctamente.
+     * Devuelve False si el simbolo ya existe.
+     */
+    public boolean define(Symbol symbol) {
+        String name = symbol.name();
+        if (_symbols.containsKey(name)) {
+            return false;
+        }
+        _symbols.put(name, symbol);
+        return true;
+    }
+
+    /**
+     * Busca una simbolo ya declarado
+     */
+    public Symbol resolve(String name) {
+        return _symbols.get(name); // null si no existe
+    }
+
+    public int size() {
+        return _symbols.size();
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        List<Symbol> symbols = new ArrayList<>(this._symbols.values());
+        symbols.sort((a, b) -> Integer.compare(a.pos(), b.pos()));
+
+        symbols.forEach((symbol) -> sb.append(symbol).append("\n"));
+        return sb.toString();
+    }
+}
+\end{lstlisting}
+
+Las operaciones principales de la tabla de símbolos son:
+
+\begin{itemize}
+  \item \texttt{define(Symbol)}: Registra un nuevo símbolo. Retorna \texttt{false} si el identificador ya existe.
+  \item \texttt{resolve(String)}: Busca un símbolo por su nombre. Retorna \texttt{null} si no existe.
+  \item \texttt{size()}: Retorna el número de símbolos registrados.
+\end{itemize}
+
+\subsubsection{Symbol}
+
+El tipo \texttt{Symbol} es un \textit{record} de Java que encapsula la información de cada variable:
+
+\begin{lstlisting}[style=JavaStyle, caption=Representación de símbolos (Symbol.java)]
+public record Symbol(String name, EppType type, int pos) {
+
+    @Override
+    public String toString() {
+        return "Symbol(name='%s', type=%s, slot=%d)".formatted(name, type, pos);
+    }
+
+}
+\end{lstlisting}
+
+Los componentes del record son:
+
+\begin{itemize}
+  \item \texttt{name}: Identificador de la variable.
+  \item \texttt{type}: Tipo de dato (\texttt{EppType}).
+  \item \texttt{pos}: Posición (slot) en el array de variables locales de la JVM.
+\end{itemize}
+
+\subsubsection{EppType}
+
+El sistema de tipos del lenguaje E++ se define mediante un enumerado simple:
+
+\begin{lstlisting}[style=JavaStyle, caption=Sistema de tipos (EppType.java)]
+public enum EppType {
+    INT, FLOAT, BOOL, STRING, ERROR
+}
+\end{lstlisting}
+
+El tipo \texttt{ERROR} se utiliza para marcar expresiones con errores semánticos, evitando así la propagación de errores en cascada durante el análisis.
+
+\section{Flujo de compilación}
+
+El proceso de compilación se ejecuta en las siguientes etapas:
+
+\begin{enumerate}
+  \item \textbf{Análisis léxico y sintáctico}: ANTLR procesa el archivo fuente y construye el AST.
+  \item \textbf{Análisis semántico y generación de código}: El \texttt{SemanticVisitor} recorre el AST de forma recursiva, realizando:
+  \begin{itemize}
+    \item Verificación y propagación de tipos.
+    \item Gestión de la tabla de símbolos.
+    \item Generación del código Jasmin correspondiente a cada construcción sintáctica.
+    \item Detección y registro de errores semánticos.
+  \end{itemize}
+  \item \textbf{Reporte de resultados}: Si no existen errores, se emite el código Jasmin completo. En caso contrario, se muestran los errores detectados con información de línea y columna.
+\end{enumerate}
+
+\section{Decisiones de diseño}
+
+\subsection{Sistema de tipos}
+
+\subsubsection{Representación de tipos en Jasmin}
+
+Una decisión fundamental en el diseño del compilador es la correspondencia entre los tipos de E++ y los tipos de la JVM. Esta relación se establece mediante el método auxiliar \texttt{getCharType}:
+
+\begin{lstlisting}[style=JavaStyle]
+private char getCharType(EppType type) {
+    switch (type) {
+        case INT, BOOL:
+            return 'i';
+        case FLOAT:
+            return 'f';
+        case STRING:
+            return 'a';
+        default:
+            throw new AssertionError("Unexpected ERROR type");
+    }
+}
+\end{lstlisting}
+
+Los tipos \texttt{INT} y \texttt{BOOL} de E++ se representan ambos mediante enteros de 32 bits en la JVM (prefijo \texttt{i}). Esta decisión se justifica porque la JVM no dispone de un tipo booleano primitivo a nivel de instrucciones; internamente utiliza enteros donde 0 representa \texttt{false} y 1 representa \texttt{true}.
+
+\subsubsection{Verificación estricta de tipos}
+
+El compilador implementa un sistema de tipos estático con verificación estricta. No se permiten conversiones implícitas entre tipos, ni siquiera entre \texttt{INT} y \texttt{FLOAT}. Cualquier operación entre tipos distintos genera un \texttt{OperationTypeError}.
+
+\subsection{Gestión de variables locales}
+
+En la JVM, las variables locales se almacenan en un array indexado, donde cada variable ocupa uno o más \textit{slots} según su tipo. El compilador asigna slots de forma secuencial mediante el contador \texttt{\_nextLocalSlot}.
+
+\subsection{Generación de expresiones aritméticas}
+
+La JVM utiliza una arquitectura de pila para la evaluación de expresiones. El compilador genera código que coloca los operandos en la pila mediante instrucciones \texttt{*load} o \texttt{ldc}, aplica operadores mediante instrucciones aritméticas (\texttt{iadd}, \texttt{fadd}, \texttt{imul}, etc.), y almacena el resultado con instrucciones \texttt{*store}.
+
+A continuación se muestra un ejemplo de la implementación de la suma en el \texttt{SemanticVisitor}:
+
+\begin{lstlisting}[style=JavaStyle, caption=Generación de código para suma (SemanticVisitor.java)]
+@Override
+public String visitMas(eppParser.MasContext ctx) {
+    String leftCode = visit(ctx.expresion());
+    String rightCode = visit(ctx.termino());
+
+    EppType leftType = getType(ctx.expresion());
+    EppType rightType = getType(ctx.termino());
+
+    if (leftType == EppType.ERROR || rightType == EppType.ERROR) {
+        setType(ctx, EppType.ERROR);
+        return "";
+    }
+
+    if (leftType != rightType) {
+        setType(ctx, EppType.ERROR);
+        this._errors.add(new OperationTypeError(
+                ctx.getStart().getLine(), 0, "+", leftType, rightType));
+        return "";
+    }
+
+    EppType type = leftType;
+    setType(ctx, type);
+
+    // operacion no disponible para cadenas o booleanos
+    if (type == EppType.STRING || type == EppType.BOOL) {
+        setType(ctx, EppType.ERROR);
+        this._errors.add(new OperationTypeError(
+                ctx.getStart().getLine(), 0, "+", leftType, rightType));
+    }
+
+    char tchar = getCharType(type);
+
+    return """
+            %s
+            %s
+            %cadd
+            """.formatted(leftCode, rightCode, tchar);
+}
+\end{lstlisting}
+
+El método auxiliar \texttt{getCharType} determina el prefijo de instrucción según el tipo:
+
+\begin{lstlisting}[style=JavaStyle, caption=Mapeo de tipos a prefijos de instrucciones]
+private char getCharType(EppType type) {
+    switch (type) {
+        case INT, BOOL:
+            return 'i';
+        case FLOAT:
+            return 'f';
+        case STRING:
+            return 'a';
+        default:
+            throw new AssertionError("Unexpected ERROR type");
+    }
+}
+\end{lstlisting}
+
+\subsection{Generación de comparaciones}
+
+Las comparaciones en E++ producen un valor booleano. La generación de código para comparaciones utiliza un patrón que coloca explícitamente 0 o 1 en la pila según el resultado de la comparación:
+
+\begin{lstlisting}[style=JasminStyle]
+if_icmp<op> ICMP_TRUE<id>
+    iconst_0
+    goto ICMP_END<id>
+
+ICMP_TRUE<id>:
+    iconst_1
+
+ICMP_END<id>:
+\end{lstlisting}
+
+La implementación en Java del generador de comparaciones es la siguiente:
+
+\begin{lstlisting}[style=JavaStyle, caption=Generación de código para comparaciones enteras]
+private String emitIntComparison(String opSuffix, int labelId) {
+    // Genera el patron estandar: deja 0 o 1 en la pila
+    return """
+            if_icmp%s ICMP_TRUE%d
+                iconst_0
+                goto ICMP_END%d
+
+            ICMP_TRUE%d:
+                iconst_1
+
+            ICMP_END%d:
+            """.formatted(
+            opSuffix,
+            labelId,
+            labelId,
+            labelId,
+            labelId);
+}
+
+private String getCmpSuffix(String opCmp) {
+    switch (opCmp) {
+        case "==":
+            return "eq";
+        case "!=":
+            return "ne";
+        case ">":
+            return "gt";
+        case "<":
+            return "lt";
+        default:
+            throw new AssertionError("Unexpected operation: " + opCmp);
+    }
+}
+\end{lstlisting}
+
+\subsection{Declaración y asignación de variables}
+
+El proceso de declaración de variables implica registrar el símbolo en la tabla de símbolos y generar código para almacenar el valor inicial:
+
+\begin{lstlisting}[style=JavaStyle, caption=Generación de código para declaraciones]
+@Override
+public String visitDeclaracion_simple(eppParser.Declaracion_simpleContext ctx) {
+    // 1. Genero el codigo de la expresion
+    String code = visit(ctx.asignacion_valor().expresion());
+    // 2. Recupero su tipo
+    EppType exprType = getType(ctx.asignacion_valor().expresion());
+    String name = ctx.asignacion_valor().ID().getText();
+    setType(ctx, exprType);
+
+    Symbol symbol = new Symbol(name, exprType, this._nextLocalSlot);
+    this._nextLocalSlot++;
+
+    boolean redeclared = !this._table.define(symbol);
+    if (redeclared) {
+        this._errors.add(new SymbolRedeclarationError(
+            ctx.getStart().getLine(), 0, symbol));
+        setType(ctx, EppType.ERROR);
+        return "";
+    }
+
+    if (exprType == EppType.ERROR) {
+        this._errors.add(new SymbolTypeError(
+            ctx.getStart().getLine(), 0, symbol));
+        return "";
+    }
+
+    char tchar = getCharType(exprType);
+
+    return """
+            %s
+            %cstore %d \t ; %s
+            """.formatted(code, tchar, symbol.pos(), symbol.name());
+}
+\end{lstlisting}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                       EJEMPLOS DE CÓDIGO JASMIN                              %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Ejemplos de código Jasmin}
+
+\section{Introducción}
+
+En este capítulo se presentan los ejemplos de código Jasmin desarrollados para comprender la arquitectura de la JVM y las instrucciones necesarias para implementar diferentes construcciones del lenguaje. Cada ejemplo ilustra un concepto específico que posteriormente será incorporado en el compilador de E++.
+
+\section{Programa vacío}
+
+El ejemplo más simple posible: un programa que no realiza ninguna operación.
+
+\begin{lstlisting}[style=JasminStyle, caption=Vacio.j - Programa vacío]
+.class public Vacio
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+
+   ; reservar espacio en la pila, podria ser 0 aqui
+   .limit stack 0
+
+   ; terminar el main
+   return
+
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+Este programa muestra la estructura mínima de un archivo Jasmin:
+
+\begin{itemize}
+  \item \texttt{.class public Vacio}: Define una clase pública llamada \texttt{Vacio}.
+  \item \texttt{.super java/lang/Object}: Toda clase Java hereda de \texttt{Object}.
+  \item \texttt{.method public static main([Ljava/lang/String;)V}: Define el método \texttt{main} que acepta un array de strings y no retorna valor (\texttt{V} = void).
+  \item \texttt{.limit stack 0}: Especifica que no se necesita espacio en la pila de operandos.
+  \item \texttt{return}: Termina la ejecución del método.
+\end{itemize}
+
+\subsection{Aplicación al compilador}
+
+Este ejemplo establece la estructura base que el compilador debe generar para cualquier programa E++. Todos los programas compilados tendrán esta misma estructura envolvente, con el código generado insertado entre las directivas de límites y el \texttt{return}.
+
+\section{Impresión de cadenas}
+
+Programa que imprime un mensaje en la consola.
+
+\begin{lstlisting}[style=JasminStyle, caption=Imprimir.j - Impresión de cadena]
+.class public Imprimir
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 2
+
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+
+    ldc "Hola mundo desde Jasmin"
+
+    invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+    return
+
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+La impresión en Java/Jasmin requiere tres pasos:
+
+\begin{enumerate}
+  \item \texttt{getstatic java/lang/System/out}: Coloca en la pila una referencia al objeto \texttt{System.out} (tipo \texttt{PrintStream}).
+  \item \texttt{ldc "Hola mundo desde Jasmin"}: Carga la cadena constante en la pila.
+  \item \texttt{invokevirtual PrintStream/println(String)V}: Invoca el método \texttt{println} sobre el objeto \texttt{PrintStream}, consumiendo ambos valores de la pila.
+\end{enumerate}
+
+\subsection{Estado de la pila}
+
+\begin{verbatim}
+Inicial:        []
+Después getstatic: [PrintStream]
+Después ldc:    [PrintStream, String]
+Después invoke: []
+\end{verbatim}
+
+Se requiere \texttt{.limit stack 2} porque en el punto máximo hay dos valores en la pila simultáneamente.
+
+\subsection{Aplicación al compilador}
+
+Este patrón será utilizado por el método \texttt{visitImpresion} del compilador. Cada instrucción \texttt{mostrar} de E++ generará este mismo código Jasmin, reemplazando la cadena constante por la expresión a imprimir.
+
+\section{Operaciones aritméticas}
+
+Programa que realiza una multiplicación y almacena el resultado.
+
+\begin{lstlisting}[style=JasminStyle, caption=Multiplicacion.j - Operación aritmética]
+.class public Multiplicacion
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 2
+    .limit locals 1
+
+    ldc 5
+    ldc 6
+    imul
+    istore 0
+
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+
+    ldc "El resultado es: "
+
+    invokevirtual java/io/PrintStream/print(Ljava/lang/String;)V
+
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+
+    iload 0
+
+    invokevirtual java/io/PrintStream/println(I)V
+
+    return
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+Este programa ilustra varios conceptos importantes:
+
+\begin{enumerate}
+  \item \textbf{Carga de constantes}: \texttt{ldc 5} y \texttt{ldc 6} colocan los operandos en la pila.
+  \item \textbf{Operación aritmética}: \texttt{imul} consume los dos operandos y coloca el resultado en la pila.
+  \item \textbf{Almacenamiento}: \texttt{istore 0} guarda el resultado en la variable local 0.
+  \item \textbf{Carga de variable}: \texttt{iload 0} recupera el valor para imprimirlo.
+  \item \textbf{Impresión de entero}: Se usa \texttt{println(I)V} en lugar de \texttt{println(String)V}.
+\end{enumerate}
+
+\subsection{Directiva .limit locals}
+
+La directiva \texttt{.limit locals 1} indica que se utiliza una variable local (slot 0). Esta directiva debe calcularse en función del número de variables declaradas en el programa.
+
+\subsection{Aplicación al compilador}
+
+Este patrón es fundamental para la generación de expresiones aritméticas:
+
+\begin{itemize}
+  \item Operaciones binarias (\texttt{+}, \texttt{-}, \texttt{*}, \texttt{/}) se implementan visitando recursivamente los operandos y emitiendo la instrucción correspondiente (\texttt{iadd}, \texttt{isub}, \texttt{imul}, \texttt{idiv}).
+  \item Las declaraciones y asignaciones generan \texttt{istore}/\texttt{fstore}/\texttt{astore} según el tipo.
+  \item Los usos de variables generan \texttt{iload}/\texttt{fload}/\texttt{aload}.
+\end{itemize}
+
+\section{Comparaciones lógicas}
+
+Programa que evalúa una comparación y almacena el resultado.
+
+\begin{lstlisting}[style=JasminStyle, caption=OperacionLogica.j - Comparación]
+.class public OperacionLogica
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 2
+    .limit locals 1
+
+    ldc 5
+    ldc 7
+
+    if_icmplt Lower
+    ldc "False"
+    goto EndIf
+
+    Lower:
+    ldc "True"
+
+    EndIf:
+    astore 0
+
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+    ldc "is 5 lower than 7?: "
+
+    invokevirtual java/io/PrintStream/print(Ljava/lang/String;)V
+
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+    aload 0
+
+    invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+    return
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+Este ejemplo muestra cómo implementar comparaciones mediante saltos condicionales:
+
+\begin{enumerate}
+  \item \texttt{ldc 5} y \texttt{ldc 7}: Cargan los operandos de la comparación.
+  \item \texttt{if\_icmplt Lower}: Compara los dos enteros en la pila. Si 5 < 7, salta a \texttt{Lower}.
+  \item Si no salta, ejecuta \texttt{ldc "False"} y salta al final con \texttt{goto EndIf}.
+  \item Si salta, ejecuta \texttt{ldc "True"}.
+  \item \texttt{EndIf}: Punto de convergencia donde la pila contiene "True" o "False".
+  \item \texttt{astore 0}: Almacena el resultado (una referencia a String) en la variable local 0.
+\end{enumerate}
+
+\subsection{Familia de instrucciones if\_icmp}
+
+La JVM proporciona instrucciones específicas para comparar enteros:
+
+\begin{itemize}
+  \item \texttt{if\_icmplt}: Menor que (<)
+  \item \texttt{if\_icmpgt}: Mayor que (>)
+  \item \texttt{if\_icmple}: Menor o igual (<=)
+  \item \texttt{if\_icmpge}: Mayor o igual (>=)
+  \item \texttt{if\_icmpeq}: Igual (==)
+  \item \texttt{if\_icmpne}: Distinto (!=)
+\end{itemize}
+
+\subsection{Aplicación al compilador}
+
+Este patrón es crucial para implementar comparaciones que produzcan valores booleanos utilizables en expresiones. El compilador genera etiquetas únicas para evitar conflictos entre múltiples comparaciones en el mismo programa.
+
+Sin embargo, hay una diferencia importante: en lugar de cargar cadenas "True"/"False", el compilador genera valores numéricos 0/1 que representan booleanos, permitiendo su uso en operaciones posteriores.
+
+\section{Condicionales anidados}
+
+Programa que demuestra el uso de estructuras \texttt{if-else} anidadas.
+
+\begin{lstlisting}[style=JasminStyle, caption=IfsAnidados.j - Condicionales anidados, escapechar=@]
+.class public IfsAnidados
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 2
+    .limit locals 5
+
+    ldc 0
+    istore 0    ; a
+    ldc 1
+    istore 1    ; b
+    ldc 5
+    istore 2    ; c
+    ldc 3
+    istore 3    ; d
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+    astore 4            ; out
+
+
+    iload 2
+    iload 3
+    if_icmpgt Else1     ; if (c > d)
+        ; THEN
+        aload 4
+        ldc "c es mayor que d"
+        invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+        ; mas codigo...
+
+        goto EndIf1
+
+    Else1:              ; !(c > d)
+        aload 4
+        ldc "c es menor que d"
+        invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+        iload 1
+        ifeq Else2          ; if (b == 0)
+            ; b == 0
+            aload 4
+            ldc "b es igual a 0"
+            invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+            iload 0
+            ifeq Else3          ; if (a == 0)
+                ; a == 0
+                aload 4
+                ldc "a es igual a 0"
+                invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+                goto EndIf3
+            Else3:              ; !(a == 0)
+                ; a != 0
+                aload 4
+                ldc "a es distinto a 0"
+                invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+            EndIf3:
+            goto EndIf2
+
+        Else2:              ; !(b == 0)
+            ; b != 0
+            aload 4
+            ldc "b es distinto de 0"
+            invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+        EndIf2:
+
+    EndIf1:
+    return
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+Este ejemplo ilustra varios conceptos avanzados:
+
+\begin{enumerate}
+  \item \textbf{Anidamiento de condicionales}: Cada nivel de anidamiento requiere sus propias etiquetas únicas.
+  \item \textbf{Optimización de referencias}: Se almacena \texttt{System.out} en una variable local (slot 4) para evitar llamar a \texttt{getstatic} repetidamente.
+  \item \textbf{Instrucción ifeq}: Compara el valor en la pila con 0. Si es igual, salta a la etiqueta especificada.
+  \item \textbf{Estructura de etiquetas}: Cada condicional tiene tres etiquetas: condición, \texttt{Else}, y \texttt{EndIf}.
+\end{enumerate}
+
+\subsection{Patrón de control de flujo}
+
+La estructura general para un condicional con else es:
+
+\begin{lstlisting}[style=JasminStyle]
+; evaluar condicion (deja 0 o 1 en la pila)
+ifeq ElseLabel
+    ; bloque THEN
+    goto EndIfLabel
+ElseLabel:
+    ; bloque ELSE
+EndIfLabel:
+\end{lstlisting}
+
+Para condicionales sin \texttt{else}, se omite el bloque \texttt{ElseLabel}.
+
+\subsection{Aplicación al compilador}
+
+Este ejemplo muestra la complejidad de implementar condicionales correctamente:
+
+\begin{itemize}
+  \item Cada condicional necesita etiquetas únicas (usando \texttt{\_nextLabelNumber}).
+  \item Los condicionales anidados requieren gestión cuidadosa de la pila de etiquetas.
+  \item El bloque \texttt{else} es opcional y debe manejarse correctamente en la gramática.
+\end{itemize}
+
+\section{Bucle while}
+
+Programa que implementa un bucle \texttt{mientras} con una condición de salida.
+
+\begin{lstlisting}[style=JasminStyle, caption=While.j - Bucle mientras]
+.class public While
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 2
+    .limit locals 1
+
+    ; i = 2
+    ldc 2
+    istore 0
+
+    WhileStart:
+        ; evaluar condicion
+        iload 0
+        ldc 10
+        if_icmpge WhileEnd
+
+        ; Concatenamos string + contador
+        ldc "Variable: "
+        iload 0
+        invokestatic java/lang/String/valueOf(I)Ljava/lang/String;
+        invokevirtual java/lang/String/concat(Ljava/lang/String;)Ljava/lang/String;
+
+        ; imprimimos
+        getstatic java/lang/System/out Ljava/io/PrintStream;
+        swap
+        invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+        ; modificamos
+        iload 0
+        ldc -2
+        imul
+        istore 0
+
+        goto WhileStart
+
+    WhileEnd:
+
+    return
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+La implementación del bucle \texttt{while} introduce varios conceptos:
+
+\begin{enumerate}
+  \item \textbf{Etiqueta de inicio}: \texttt{WhileStart} marca el comienzo de cada iteración.
+  \item \textbf{Evaluación de condición}: Se evalúa al inicio de cada iteración. Si es falsa, se salta a \texttt{WhileEnd}.
+  \item \textbf{Cuerpo del bucle}: Código que se ejecuta en cada iteración.
+  \item \textbf{Salto hacia atrás}: \texttt{goto WhileStart} vuelve al inicio del bucle.
+  \item \textbf{Concatenación de strings}: Se usa \texttt{String.valueOf} para convertir el entero a string, seguido de \texttt{concat} para combinar strings.
+  \item \textbf{Instrucción swap}: Intercambia los dos valores superiores de la pila, necesaria porque \texttt{concat} dejó el resultado en el tope, pero \texttt{println} espera el \texttt{PrintStream} en el tope.
+\end{enumerate}
+
+\subsection{Patrón de bucle while}
+
+La estructura general es:
+
+\begin{lstlisting}[style=JasminStyle]
+WhileStart:
+    ; evaluar condicion
+    ; si falsa, saltar a WhileEnd
+
+    ; cuerpo del bucle
+
+    goto WhileStart
+WhileEnd:
+\end{lstlisting}
+
+\subsection{Aplicación al compilador}
+
+Este patrón será implementado en \texttt{visitMientras}:
+
+\begin{itemize}
+  \item Generar etiquetas únicas \texttt{WhileStart} y \texttt{WhileEnd}.
+  \item Evaluar la condición al inicio de cada iteración.
+  \item Generar salto condicional a \texttt{WhileEnd} si la condición es falsa.
+  \item Generar el código del cuerpo del bucle.
+  \item Generar salto incondicional de vuelta a \texttt{WhileStart}.
+\end{itemize}
+
+\section{Bucle for}
+
+Programa que implementa un bucle \texttt{para} con inicialización, condición e incremento.
+
+\begin{lstlisting}[style=JasminStyle, caption=For.j - Bucle para]
+.class public For
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 2
+    .limit locals 2
+
+    ; limite = 5
+    ldc 5
+    istore 0
+
+    ; contador = 0
+    ldc 0
+    istore 1
+
+    ForStart:
+        iload 1
+        iload 0
+        if_icmpge EndFor    ; if (contador >= limite) goto EndFor
+
+        ; Concatenamos string + contador
+        ldc "Contador: "
+        iload 1
+        invokestatic java/lang/String/valueOf(I)Ljava/lang/String;
+        invokevirtual java/lang/String/concat(Ljava/lang/String;)Ljava/lang/String;
+
+        ; imprimimos
+        getstatic java/lang/System/out Ljava/io/PrintStream;
+        swap
+        invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+        ; contador ++
+        iinc 1 1
+
+        goto ForStart
+    EndFor:
+
+    return
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+El bucle \texttt{for} se diferencia del \texttt{while} en varios aspectos:
+
+\begin{enumerate}
+  \item \textbf{Inicialización explícita}: La variable contador se inicializa antes del bucle.
+  \item \textbf{Condición de continuación}: Similar al \texttt{while}, pero típicamente involucra comparar el contador con un límite.
+  \item \textbf{Incremento}: La variable se modifica al final de cada iteración.
+  \item \textbf{Instrucción iinc}: Esta instrucción especializada incrementa una variable local directamente sin usar la pila. \texttt{iinc 1 1} significa "incrementar la variable local 1 en 1".
+\end{enumerate}
+
+\subsection{Ventaja de iinc}
+
+Comparación con el enfoque sin \texttt{iinc}:
+
+\begin{lstlisting}[style=JasminStyle]
+; Sin iinc (3 instrucciones):
+iload 1
+ldc 1
+iadd
+istore 1
+
+; Con iinc (1 instruccion):
+iinc 1 1
+\end{lstlisting}
+
+La instrucción \texttt{iinc} es más eficiente y no afecta la pila.
+
+\subsection{Patrón de bucle for}
+
+\begin{lstlisting}[style=JasminStyle]
+; inicializacion
+ldc <valor_inicial>
+istore <contador>
+
+ForStart:
+    ; evaluar condicion
+    iload <contador>
+    ldc <limite>
+    if_icmp<op> EndFor
+
+    ; cuerpo del bucle
+
+    ; incremento
+    iinc <contador> <incremento>
+
+    goto ForStart
+EndFor:
+\end{lstlisting}
+
+\subsection{Aplicación al compilador}
+
+El método \texttt{visitPara} generará este patrón, extrayendo de la gramática:
+
+\begin{itemize}
+  \item La declaración de inicialización.
+  \item La comparación que actúa como condición.
+  \item La expresión de incremento.
+  \item El bloque de código del cuerpo.
+\end{itemize}
+
+\section{Funciones sin parámetros}
+
+Programa que define y llama una función sin parámetros ni valor de retorno.
+
+\begin{lstlisting}[style=JasminStyle, caption=FuncionSinParams.j - Función sin parámetros]
+.class public FuncionSinParams
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+
+    invokestatic FuncionSinParams/holaMundo()V
+
+    return
+.end method
+
+
+.method public static holaMundo()V
+    .limit stack 2
+    .limit locals 0
+
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+    ldc "Hola mundo!"
+    invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+    return
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+Este ejemplo introduce el concepto de múltiples métodos en un mismo archivo Jasmin:
+
+\begin{enumerate}
+  \item \textbf{Definición de método}: \texttt{.method public static holaMundo()V} define un método estático llamado \texttt{holaMundo} que no acepta parámetros y no retorna valor.
+  \item \textbf{Invocación estática}: \texttt{invokestatic NombreClase/nombreMetodo(TiposParametros)TipoRetorno} invoca un método estático.
+  \item \textbf{Sintaxis del descriptor}: \texttt{()V} indica "sin parámetros, retorna void".
+  \item \textbf{Límites independientes}: Cada método tiene sus propias directivas \texttt{.limit stack} y \texttt{.limit locals}.
+\end{enumerate}
+
+\subsection{Convención de nombres}
+
+La sintaxis completa para invocar un método estático es:
+
+\begin{verbatim}
+invokestatic NombreClase/nombreMetodo(TiposParametros)TipoRetorno
+\end{verbatim}
+
+Por ejemplo:
+\begin{itemize}
+  \item \texttt{FuncionSinParams/holaMundo()V}: Método sin parámetros ni retorno.
+  \item \texttt{Math/sqrt(D)D}: Método que acepta un \texttt{double} y retorna un \texttt{double}.
+  \item \texttt{String/valueOf(I)Ljava/lang/String;}: Método que acepta un \texttt{int} y retorna un \texttt{String}.
+\end{itemize}
+
+\subsection{Aplicación al compilador}
+
+Para implementar funciones en E++, el compilador debe:
+
+\begin{itemize}
+  \item Generar un método \texttt{.method} adicional por cada función declarada.
+  \item Mantener una tabla de símbolos separada para cada función (parámetros y variables locales).
+  \item Generar \texttt{invokestatic} para las llamadas a función.
+  \item Manejar el paso de parámetros mediante la pila.
+\end{itemize}
+
+\section{Función con valor de retorno}
+
+Programa que define una función que retorna un valor entero.
+
+\begin{lstlisting}[style=JasminStyle, caption=FuncionEntero.j - Función con retorno]
+.class public FuncionEntero
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 2
+
+    ldc "Funcion entera devuelve: "
+    invokestatic FuncionEntero/devuelve6()I
+    invokestatic java/lang/String/valueOf(I)Ljava/lang/String;
+    invokevirtual java/lang/String/concat(Ljava/lang/String;)Ljava/lang/String;
+
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+    swap
+    invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+    return
+.end method
+
+
+.method public static devuelve6()I
+    .limit stack 1
+    .limit locals 0
+
+    ldc 6
+
+    ireturn
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+Los elementos clave son:
+
+\begin{enumerate}
+  \item \textbf{Descriptor de tipo}: \texttt{devuelve6()I} indica que el método retorna un \texttt{int}.
+  \item \textbf{Instrucción ireturn}: Retorna el valor entero que está en el tope de la pila. La ejecución del método termina y el control vuelve al llamador.
+  \item \textbf{Uso del valor retornado}: Después de \texttt{invokestatic}, el valor retornado queda en la pila del llamador, listo para ser usado en operaciones posteriores.
+\end{enumerate}
+
+\subsection{Instrucciones de retorno}
+
+La JVM proporciona diferentes instrucciones de retorno según el tipo:
+
+\begin{itemize}
+  \item \texttt{ireturn}: Retorna un \texttt{int} o \texttt{boolean}.
+  \item \texttt{freturn}: Retorna un \texttt{float}.
+  \item \texttt{dreturn}: Retorna un \texttt{double}.
+  \item \texttt{areturn}: Retorna una referencia (objetos, arrays, strings).
+  \item \texttt{return}: No retorna ningún valor (void).
+\end{itemize}
+
+\subsection{Aplicación al compilador}
+
+Para implementar la instrucción \texttt{devolver} de E++:
+
+\begin{itemize}
+  \item El método \texttt{visitDevolver} debe generar la instrucción \texttt{*return} apropiada según el tipo de retorno de la función actual.
+  \item El compilador debe verificar que el tipo de la expresión retornada coincida con el tipo de retorno declarado de la función.
+  \item En el punto de llamada, el valor retornado queda disponible en la pila para su uso inmediato.
+\end{itemize}
+
+\section{Función con un parámetro}
+
+Programa que define una función que acepta un parámetro y retorna un valor.
+
+\begin{lstlisting}[style=JasminStyle, caption=FuncionUnParam.j - Función con parámetro]
+.class public FuncionUnParam
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 2
+    .limit locals 1
+
+    ldc 6
+    istore 0
+
+    ; concatenar string y valor inicial
+    iload 0
+    invokestatic java/lang/String/valueOf(I)Ljava/lang/String;
+    ldc " elevado al cuadrado es "
+    invokevirtual java/lang/String/concat(Ljava/lang/String;)Ljava/lang/String;
+
+    ; calcular cuadrado y concatenar
+    iload 0
+    invokestatic FuncionUnParam/elevarAlCuadrado(I)I
+    invokestatic java/lang/String/valueOf(I)Ljava/lang/String;
+    invokevirtual java/lang/String/concat(Ljava/lang/String;)Ljava/lang/String;
+
+    ; imprimir
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+    swap
+    invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+    return
+.end method
+
+
+.method public static elevarAlCuadrado(I)I
+    .limit stack 2
+    .limit locals 1
+
+    iload 0     ; local 0 = param 0
+    dup
+    imul
+
+    ireturn
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+Este ejemplo introduce el paso de parámetros:
+
+\begin{enumerate}
+  \item \textbf{Descriptor con parámetros}: \texttt{elevarAlCuadrado(I)I} indica que el método acepta un \texttt{int} y retorna un \texttt{int}.
+  \item \textbf{Paso de parámetros}: Antes de \texttt{invokestatic}, el llamador debe colocar los argumentos en la pila. En este caso, \texttt{iload 0} carga el valor de la variable local 0.
+  \item \textbf{Acceso a parámetros}: Dentro de la función, los parámetros se almacenan en variables locales comenzando desde el slot 0. \texttt{iload 0} dentro de \texttt{elevarAlCuadrado} accede al parámetro.
+  \item \textbf{Instrucción dup}: Duplica el valor en el tope de la pila. Necesaria porque \texttt{imul} consume dos valores, pero solo tenemos uno.
+  \item \textbf{Límite de locales}: \texttt{.limit locals 1} indica que se usa un slot para el parámetro.
+\end{enumerate}
+
+\subsection{Estado de la pila en la llamada}
+
+\begin{verbatim}
+Antes de invokestatic:  [valor]
+Después de invokestatic: [resultado]
+\end{verbatim}
+
+La instrucción \texttt{invokestatic} consume los argumentos de la pila y coloca el valor retornado.
+
+\subsection{Aplicación al compilador}
+
+Para implementar llamadas a función con parámetros:
+
+\begin{itemize}
+  \item En el punto de llamada, generar código para evaluar cada argumento en orden, dejándolos en la pila.
+  \item Generar \texttt{invokestatic} con el descriptor correcto.
+  \item Dentro de la función, los parámetros están accesibles como variables locales numeradas desde 0.
+\end{itemize}
+
+\section{Función con múltiples parámetros}
+
+Programa que define una función que acepta dos parámetros.
+
+\begin{lstlisting}[style=JasminStyle, caption=FuncionVariosParam.j - Múltiples parámetros]
+.class public FuncionVariosParam
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 3
+    .limit locals 2
+
+    ldc 6
+    istore 0
+    ldc 4
+    istore 1
+
+    ; concatenar string y valor operando 1
+    iload 0
+    invokestatic java/lang/String/valueOf(I)Ljava/lang/String;
+    ldc " + "
+    invokevirtual java/lang/String/concat(Ljava/lang/String;)Ljava/lang/String;
+
+    ; concatenar string y valor operando 2
+    iload 1
+    invokestatic java/lang/String/valueOf(I)Ljava/lang/String;
+    invokevirtual java/lang/String/concat(Ljava/lang/String;)Ljava/lang/String;
+
+    ; concatenar asignacion
+    ldc " = "
+    invokevirtual java/lang/String/concat(Ljava/lang/String;)Ljava/lang/String;
+
+    ; calcular suma y concatenar
+    iload 0
+    iload 1
+    invokestatic FuncionVariosParam/sumar(II)I
+    invokestatic java/lang/String/valueOf(I)Ljava/lang/String;
+    invokevirtual java/lang/String/concat(Ljava/lang/String;)Ljava/lang/String;
+
+    ; imprimir
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+    swap
+    invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+    return
+.end method
+
+
+.method public static sumar(II)I
+    .limit stack 2
+    .limit locals 2
+
+    iload 0     ; local 0 = param 0
+    iload 1     ; local 1 = param 1
+    iadd
+
+    ireturn
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+Los conceptos clave son:
+
+\begin{enumerate}
+  \item \textbf{Descriptor con múltiples parámetros}: \texttt{sumar(II)I} indica dos parámetros \texttt{int} y retorno \texttt{int}.
+  \item \textbf{Orden de parámetros}: Los parámetros se colocan en la pila en orden: primer parámetro primero, segundo parámetro después. En la función, el primer parámetro está en el slot 0, el segundo en el slot 1.
+  \item \textbf{Límite de locales}: \texttt{.limit locals 2} porque hay dos parámetros.
+  \item \textbf{Límite de pila}: El \texttt{main} necesita \texttt{.limit stack 3} porque las concatenaciones sucesivas pueden acumular varios valores en la pila.
+\end{enumerate}
+
+\subsection{Mapeo de parámetros a slots}
+
+En métodos estáticos:
+\begin{itemize}
+  \item Parámetro 0 → Slot 0
+  \item Parámetro 1 → Slot 1
+  \item Parámetro n → Slot n
+\end{itemize}
+
+En métodos de instancia (no estáticos), el slot 0 se reserva para \texttt{this}, y los parámetros comienzan en el slot 1.
+
+\subsection{Aplicación al compilador}
+
+Para funciones con múltiples parámetros:
+
+\begin{itemize}
+  \item Generar código para evaluar todos los argumentos en orden.
+  \item Construir el descriptor del método concatenando los tipos de todos los parámetros.
+  \item Dentro de la función, acceder a cada parámetro mediante su slot correspondiente.
+  \item Calcular correctamente \texttt{.limit locals} sumando el número de parámetros más el número de variables locales declaradas en la función.
+\end{itemize}
+
+\section{Concatenación de string con entero}
+
+Programa que muestra cómo concatenar una cadena con un valor entero.
+
+\begin{lstlisting}[style=JasminStyle, caption=ConcatStringEntero.j - Concatenación]
+.class public ConcatStringEntero
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack 6
+    .limit locals 1
+
+    ; string inicial
+    ldc "El número es: "
+
+    ; de número a string
+    ldc 42
+    invokestatic java/lang/String/valueOf(I)Ljava/lang/String;
+
+    ; concatenar string inicial y numero en string
+    invokevirtual java/lang/String/concat(Ljava/lang/String;)Ljava/lang/String;
+
+    ; Imprimirlo
+    getstatic java/lang/System/out Ljava/io/PrintStream;
+    swap
+    invokevirtual java/io/PrintStream/println(Ljava/lang/String;)V
+
+    return
+.end method
+\end{lstlisting}
+
+\subsection{Análisis}
+
+Este patrón es fundamental para implementar la concatenación de tipos mixtos:
+
+\begin{enumerate}
+  \item \textbf{String.valueOf}: El método estático \texttt{java/lang/String/valueOf(I)Ljava/lang/String;} convierte un entero en su representación como cadena.
+  \item \textbf{String.concat}: El método de instancia \texttt{concat(Ljava/lang/String;)Ljava/lang/String;} concatena dos strings.
+  \item \textbf{Invocación virtual}: \texttt{invokevirtual} se usa para métodos de instancia. El objeto receptor debe estar en la pila justo debajo del argumento.
+  \item \textbf{Instrucción swap}: Necesaria porque \texttt{concat} dejó el resultado en el tope, pero \texttt{println} espera el \texttt{PrintStream} en el tope.
+\end{enumerate}
+
+\subsection{Estado de la pila}
+
+\begin{verbatim}
+ldc "El número es: "           [String1]
+ldc 42                         [String1, int]
+invokestatic valueOf           [String1, String2]
+invokevirtual concat           [StringResultado]
+getstatic System.out           [StringResultado, PrintStream]
+swap                           [PrintStream, StringResultado]
+invokevirtual println          []
+\end{verbatim}
+
+\subsection{Aplicación al compilador}
+
+Para implementar la concatenación de cadenas en E++:
+
+\begin{itemize}
+  \item Detectar operaciones \texttt{+} entre strings y otros tipos.
+  \item Si uno de los operandos no es string, generar \texttt{String.valueOf} para convertirlo.
+  \item Generar \texttt{invokevirtual String.concat} para la concatenación.
+  \item Este enfoque es simple pero ineficiente para concatenaciones múltiples. Una implementación optimizada usaría \texttt{StringBuilder}.
+\end{itemize}
+
+\subsection{Método alternativo con StringBuilder}
+
+Para múltiples concatenaciones, es más eficiente usar \texttt{StringBuilder}:
+
+\begin{lstlisting}[style=JasminStyle]
+new java/lang/StringBuilder
+dup
+invokespecial java/lang/StringBuilder/<init>()V
+ldc "El número es: "
+invokevirtual java/lang/StringBuilder/append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+ldc 42
+invokevirtual java/lang/StringBuilder/append(I)Ljava/lang/StringBuilder;
+invokevirtual java/lang/StringBuilder/toString()Ljava/lang/String;
+\end{lstlisting}
+
+Este enfoque requiere trabajar con objetos y constructores, añadiendo complejidad al compilador.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              LIMITACIONES Y TRABAJO FUTURO                   %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Limitaciones y trabajo futuro}
+
+\section{Limitaciones actuales del compilador E++}
+
+El compilador implementado presenta las siguientes limitaciones conocidas:
+
+\subsection{Estructuras de control no implementadas}
+
+Aunque la gramática de E++ define estructuras de control como condicionales (\texttt{si/no}), bucles (\texttt{mientras}, \texttt{para}) y funciones, el \texttt{SemanticVisitor} actual no implementa los métodos visitor correspondientes. Estas construcciones sintácticas son reconocidas por el parser pero no generan código Jasmin.
+
+La implementación de estas estructuras requeriría:
+
+\begin{itemize}
+  \item \textbf{Condicionales}: Generación de etiquetas para los bloques \texttt{si} y \texttt{no}, con saltos condicionales basados en el resultado de la comparación.
+  \item \textbf{Bucles}: Generación de etiquetas para el inicio y el final del bucle, con saltos hacia atrás para la iteración.
+  \item \textbf{Funciones}: Gestión de un marco de pila (\textit{stack frame}), paso de parámetros, y manejo de valores de retorno.
+\end{itemize}
+
+\subsection{Concatenación de cadenas}
+
+La concatenación de cadenas mediante el operador \texttt{+} no está implementada. Su incorporación requeriría:
+
+\begin{enumerate}
+  \item Modificar las reglas de verificación de tipos para permitir operaciones con cadenas.
+  \item Generar código que utilice \texttt{java/lang/StringBuilder} o invoque el método \texttt{concat} de \texttt{String}.
+  \item Gestionar correctamente la pila al trabajar con objetos en lugar de tipos primitivos.
+\end{enumerate}
+
+\subsection{Conversiones de tipo}
+
+El compilador no realiza conversiones implícitas ni explícitas entre tipos. En particular, operaciones mixtas entre \texttt{INT} y \texttt{FLOAT} no están permitidas. La implementación de conversiones requeriría:
+
+\begin{itemize}
+  \item Definir reglas de promoción de tipos (por ejemplo, \texttt{INT} a \texttt{FLOAT} en operaciones mixtas).
+  \item Generar instrucciones de conversión de la JVM (\texttt{i2f}, \texttt{f2i}, etc.).
+  \item Decidir si las conversiones son implícitas o requieren una sintaxis explícita en E++.
+\end{itemize}
+
+\subsection{Ámbitos anidados}
+
+La tabla de símbolos actual es plana (un único ámbito global). La implementación de funciones o bloques con ámbito local requeriría:
+
+\begin{itemize}
+  \item Una pila de tablas de símbolos para manejar ámbitos anidados.
+  \item Reglas de sombreado (\textit{shadowing}) cuando una variable local oculta una global.
+  \item Gestión diferenciada de slots para variables locales de distintos ámbitos.
+\end{itemize}
+
+\subsection{Gestión de recursos de la JVM}
+
+El código generado actualmente no incluye directivas \texttt{.limit stack} y \texttt{.limit locals}, que especifican el tamaño máximo de la pila de operandos y el número de variables locales. Estas directivas son obligatorias en archivos Jasmin completos. Su cálculo requiere:
+
+\begin{itemize}
+  \item Un análisis de la profundidad máxima de la pila durante la evaluación de expresiones.
+  \item El conteo del número total de slots de variables locales utilizados.
+\end{itemize}
+
+\subsection{Estructura completa de clase Jasmin}
+
+El código generado consiste únicamente en fragmentos de instrucciones, sin la estructura completa de una clase Jasmin válida. Un archivo Jasmin completo requiere:
+
+\begin{lstlisting}[style=JasminStyle]
+.class public NombreClase
+.super java/lang/Object
+
+.method public static main([Ljava/lang/String;)V
+    .limit stack <valor>
+    .limit locals <valor>
+
+    ; Código generado aquí
+
+    return
+.end method
+\end{lstlisting}
+
+\section{Trabajo futuro}
+
+\subsection{Completar la generación de código}
+
+El siguiente paso natural es implementar los métodos visitor para las construcciones sintácticas restantes:
+
+\begin{itemize}
+  \item \texttt{visitCondicional}: Generar código para \texttt{si/no}.
+  \item \texttt{visitMientras}: Generar código para bucles \texttt{mientras}.
+  \item \texttt{visitPara}: Generar código para bucles \texttt{para}.
+  \item \texttt{visitDeclaracion\_funcion}: Generar métodos adicionales en la clase Jasmin.
+  \item \texttt{visitFuncion}: Generar invocaciones de método.
+  \item \texttt{visitDevolver}: Generar instrucciones de retorno.
+\end{itemize}
+
+\subsection{Optimizaciones}
+
+Una vez completada la generación básica, podrían implementarse optimizaciones:
+
+\begin{itemize}
+  \item \textbf{Evaluación de expresiones constantes}: Calcular en tiempo de compilación expresiones cuyos operandos son todos literales.
+  \item \textbf{Eliminación de código muerto}: No generar código para bloques inalcanzables.
+  \item \textbf{Reutilización de slots}: Reasignar slots de variables cuyo ámbito ha finalizado.
+  \item \textbf{Simplificación de saltos}: Eliminar etiquetas no utilizadas o secuencias de saltos redundantes.
+\end{itemize}
+
+\subsection{Mejora del sistema de tipos}
+
+Posibles extensiones al sistema de tipos incluyen:
+
+\begin{itemize}
+  \item Soporte para arrays.
+  \item Tipos definidos por el usuario (registros, estructuras).
+  \item Comprobación de tipos en tiempo de ejecución para conversiones seguras.
+\end{itemize}
+
+\subsection{Integración con herramientas}
+
+El compilador podría integrarse con herramientas externas:
+
+\begin{itemize}
+  \item \textbf{Ensamblador Jasmin}: Invocar automáticamente el ensamblador para generar archivos \texttt{.class}.
+  \item \textbf{JVM}: Ejecutar directamente el bytecode generado.
+  \item \textbf{Depurador}: Incluir información de depuración en el bytecode para facilitar el diagnóstico de errores.
+\end{itemize}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              USO DE IA GENERATIVA                            %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Uso de IA generativa}
+
+A lo largo del desarrollo del proyecto se ha recurrido a herramientas de inteligencia artificial generativa con distintos fines auxiliares, siempre manteniendo el control humano sobre las decisiones técnicas y de diseño. En particular, la IA se ha empleado para:
+
+\begin{itemize}
+  \item Sugerir estructuras de código para la generación de instrucciones Jasmin, especialmente en la implementación de comparaciones con etiquetas.
+  \item Revisar y mejorar la documentación del código fuente, proponiendo comentarios más claros y descriptivos.
+  \item Detectar y corregir errores de ortografía, así como mejorar la redacción formal de esta memoria.
+  \item Generar casos de prueba adicionales para validar el correcto funcionamiento del análisis semántico y la generación de código.
+  \item Proporcionar ejemplos de código Jasmin para comprender mejor el funcionamiento de instrucciones específicas de la JVM.
+\end{itemize}
+
+En ningún caso se ha utilizado la IA para tomar decisiones de diseño fundamentales sobre la arquitectura del compilador, el sistema de tipos, la gramática CSV, o la estrategia de generación de código. Todas las decisiones técnicas han sido analizadas, evaluadas y validadas manualmente. La intervención de la IA se ha limitado estrictamente a tareas de apoyo documental y sugerencias de implementación, que posteriormente han sido revisadas y adaptadas según los requisitos del proyecto.
+
+\end{document}

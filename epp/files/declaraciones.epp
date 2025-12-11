@@ -1,0 +1,84 @@
+# Declaraciones simples
+asignar entero = 20 ;P
+asignar flotante = 3.14 ;P 
+asignar booleano = verdadero ;P 
+asignar cadena = "Hola mundo" ;P
+
+# Asignación simple desde literales (mismo tipo)
+entero = 24 ;P
+flotante = 6.28 ;P
+booleano = falso ;P
+cadena = "Adios mundo" ;P
+
+# Declaraciones a partir de expresiones con solo literales (enteros)
+asignar sumaEntero = 5 + 6 ;P 
+asignar restaEntero = 5 - 6 ;P 
+asignar multEntero = 5 * 6 ;P 
+asignar divEntero = 5 / 6 ;P 
+
+# Declaraciones a partir de expresiones con solo literales (flotantes)
+asignar sumaFlotante = 5.2 + 6.4 ;P 
+asignar restaFlotante = 5.2 - 6.4 ;P 
+asignar multFlotante = 5.2 * 6.4 ;P 
+asignar divFlotante = 5.2 / 6.4 ;P 
+
+# (pendiente de implementar concatenación de cadenas)
+asignar sumaCadena = "Hola " + "mundo" ;P 
+
+# Asignaciones a partir de expresiones con literales (mismo tipo)
+entero = 3 + 4 ;P
+flotante = 1.5 + 2.5 ;P
+
+# Declaraciones a partir de expresiones usando variables enteras ya declaradas
+asignar sumaEnteroVars = entero + 10 ;P
+asignar restaEnteroVars = entero - 2 ;P
+asignar multEnteroVars = entero * 2 ;P
+asignar divEnteroVars = entero / 2 ;P
+
+# Declaraciones a partir de expresiones usando variables flotantes ya declaradas
+asignar sumaFlotanteVars = flotante + 1.5 ;P
+asignar restaFlotanteVars = flotante - 1.5 ;P
+asignar multFlotanteVars = flotante * 2.5 ;P
+asignar divFlotanteVars = flotante / 2.5 ;P
+
+# Asignaciones a partir de expresiones con variables (enteros)
+sumaEntero = sumaEntero + 1 ;P
+restaEntero = entero - sumaEnteroVars ;P
+multEntero = sumaEnteroVars * 2 ;P
+divEntero = sumaEnteroVars / 2 ;P
+
+# Asignaciones a partir de expresiones con variables (flotantes)
+sumaFlotante = sumaFlotante + 1.5 ;P
+restaFlotante = flotante - sumaFlotanteVars ;P
+multFlotante = sumaFlotanteVars * 2.5 ;P
+divFlotante = sumaFlotanteVars / 2.5 ;P
+
+# Declaraciones con paréntesis (enteros)
+asignar exprParEntero1 = (5 + 3) * 2 ;P
+asignar exprParEntero2 = 5 * (3 + 2) ;P
+asignar exprParEntero3 = (5 + 3) * (2 + 1) ;P
+
+# Declaraciones con paréntesis (flotantes)
+asignar exprParFlotante1 = (1.5 + 2.5) / 2.5 ;P
+asignar exprParFlotante2 = 5.2 * (1.5 + 2.5) ;P
+asignar exprParFlotante3 = (5.2 - 1.5) * (2.5 + 1.5) ;P
+
+# Asignaciones con paréntesis (enteros)
+entero = (entero + 1) * 2 ;P
+sumaEnteroVars = (sumaEnteroVars + entero) / 2 ;P
+
+# Asignaciones con paréntesis (flotantes)
+flotante = (flotante - 1.5) / 2.5 ;P
+sumaFlotanteVars = (sumaFlotanteVars + flotante) / 2.5 ;P
+
+# Declaraciones booleanas a partir de otras variables booleanas
+asignar otraBool = booleano ;P
+
+# Asignaciones booleanas entre variables
+booleano = otraBool ;P
+
+# Declaraciones de cadenas a partir de otras variables cadena
+asignar otraCadena = cadena ;P
+
+# Asignaciones de cadenas entre variables
+cadena = otraCadena ;P

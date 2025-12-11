@@ -1,0 +1,138 @@
+########################################
+# Errores de redeclaración de símbolos #
+########################################
+
+asignar entero = 10 ;P
+asignar entero = 20 ;P          # Esperado: SymbolRedeclarationError (entero)
+
+asignar flotante = 1.0 ;P
+asignar flotante = 2.0 ;P       # Esperado: SymbolRedeclarationError (flotante)
+
+asignar booleano = verdadero ;P
+asignar booleano = falso ;P     # Esperado: SymbolRedeclarationError (booleano)
+
+asignar cadena = "hola" ;P
+asignar cadena = "adios" ;P     # Esperado: SymbolRedeclarationError (cadena)
+
+
+########################################
+# Uso de variables no declaradas       #
+########################################
+
+noDeclarada = 10 ;P             # Esperado: UndefinedSymbolError (noDeclarada)
+
+asignar x = noDefinida + 1 ;P   # Esperado: UndefinedSymbolError (noDefinida) 
+                                # y luego exprType = ERROR ⇒ SymbolTypeError para x
+
+asignar y = 5 ;P
+y = otraNoDefinida ;P           # Esperado: UndefinedSymbolError (otraNoDefinida)
+                                # exprType = ERROR ⇒ SymbolTypeError (y)
+
+
+########################################
+# Incompatibilidad de tipos en asignación
+########################################
+
+asignar numEntero = 5 ;P
+numEntero = 3.14 ;P             # Esperado: IncompatibleTypesError (INT vs FLOAT)
+
+asignar numFlotante = 3.14 ;P
+numFlotante = 5 ;P              # Esperado: IncompatibleTypesError (FLOAT vs INT)
+
+asignar boolVar = verdadero ;P
+boolVar = 5 ;P                  # Esperado: IncompatibleTypesError (BOOL vs INT)
+
+asignar strVar = "hola" ;P
+strVar = 10 ;P                  # Esperado: IncompatibleTypesError (STRING vs INT)
+
+
+########################################
+# Operaciones con tipos incompatibles  #
+# (OperationTypeError en expresiones)  #
+########################################
+
+# Mezcla de int y float en operaciones aritméticas (todavía no permitida en tu TODO)
+
+asignar i = 5 ;P
+asignar f = 2.5 ;P
+
+asignar mezcla1 = i + f ;P      # Esperado: OperationTypeError ('+', INT vs FLOAT) 
+                                # exprType = ERROR ⇒ SymbolTypeError (mezcla1)
+
+asignar mezcla2 = i - f ;P      # Esperado: OperationTypeError ('-', INT vs FLOAT)
+asignar mezcla3 = i * f ;P      # Esperado: OperationTypeError ('*', INT vs FLOAT)
+asignar mezcla4 = i / f ;P      # Esperado: OperationTypeError ('/', INT vs FLOAT)
+
+# Operaciones no permitidas para BOOL
+
+asignar b1 = verdadero ;P
+asignar b2 = falso ;P
+
+asignar sumaBool = b1 + b2 ;P   # Esperado: OperationTypeError ('+', BOOL vs BOOL)
+                                # exprType = ERROR ⇒ SymbolTypeError (sumaBool)
+
+asignar restaBool = b1 - b2 ;P  # Esperado: OperationTypeError ('-', BOOL vs BOOL)
+asignar multBool = b1 * b2 ;P   # Esperado: OperationTypeError ('*', BOOL vs BOOL)
+asignar divBool = b1 / b2 ;P    # Esperado: OperationTypeError ('/', BOOL vs BOOL)
+
+# Operaciones no permitidas para STRING (según tu implementación actual)
+
+asignar txt1 = "hola" ;P
+asignar txt2 = "mundo" ;P
+
+asignar sumaCadena = txt1 + txt2 ;P   # Actualmente: OperationTypeError ('+', STRING vs STRING)
+                                      # exprType = ERROR ⇒ SymbolTypeError (sumaCadena)
+
+asignar multCadena = txt1 * 3 ;P      # Esperado: OperationTypeError ('*', STRING vs INT)
+asignar divCadena  = txt1 / 2 ;P      # Esperado: OperationTypeError ('/', STRING vs INT)
+
+
+########################################
+# Asignaciones con expresión errónea   #
+# (propagación de ERROR)               #
+########################################
+
+# Expresión con error por operandos incompatibles
+
+asignar exprMala1 = 5 + verdadero ;P  # OperationTypeError ('+', INT vs BOOL)
+                                      # exprType = ERROR ⇒ SymbolTypeError (exprMala1)
+
+asignar exprMala2 = "hola" - 3 ;P     # OperationTypeError ('-', STRING vs INT)
+                                      # exprType = ERROR ⇒ SymbolTypeError (exprMala2)
+
+asignar exprMala3 = falso * 2 ;P      # OperationTypeError ('*', BOOL vs INT)
+                                      # exprType = ERROR ⇒ SymbolTypeError (exprMala3)
+
+# Asignación usando una expresión ya errónea
+
+asignar a = 1 ;P
+a = "texto" + 5 ;P                    # OperationTypeError ('+', STRING vs INT)
+                                      # exprType = ERROR ⇒ SymbolTypeError (a)
+
+
+########################################
+# Paréntesis con tipos incompatibles   #
+########################################
+
+asignar parenMalo1 = (5 + 3.0) * 2 ;P   # '+' mezcla INT y FLOAT ⇒ OperationTypeError
+                                        # exprType = ERROR ⇒ SymbolTypeError (parenMalo1)
+
+asignar parenMalo2 = (verdadero + 1) * 2 ;P  # '+' inválido ⇒ OperationTypeError
+                                             # exprType = ERROR ⇒ SymbolTypeError (parenMalo2)
+
+asignar parenMalo3 = ( "hola" * 3 ) + 1 ;P   # '*' inválido ⇒ OperationTypeError
+                                             # exprType = ERROR ⇒ SymbolTypeError (parenMalo3)
+
+
+########################################
+# Asignación a variable no declarada   #
+# (casos simples adicionales)          #
+########################################
+
+otraEntera = 10 ;P                 # Esperado: UndefinedSymbolError (otraEntera)
+
+otraFlotante = 2.5 ;P              # Esperado: UndefinedSymbolError (otraFlotante)
+
+otraBool = verdadero ;P            # Esperado: UndefinedSymbolError (otraBool)
+
+otraCadena = "texto" ;P            # Esperado: UndefinedSymbolError (otraCadena)

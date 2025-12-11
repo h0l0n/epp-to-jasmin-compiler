@@ -106,33 +106,11 @@ public interface eppParserVisitor<T> extends ParseTreeVisitor<T> {
 	 */
 	T visitDevolver(eppParser.DevolverContext ctx);
 	/**
-	 * Visit a parse tree produced by the {@code Mayor}
-	 * labeled alternative in {@link eppParser#comparacion}.
+	 * Visit a parse tree produced by {@link eppParser#comparacion}.
 	 * @param ctx the parse tree
 	 * @return the visitor result
 	 */
-	T visitMayor(eppParser.MayorContext ctx);
-	/**
-	 * Visit a parse tree produced by the {@code Menor}
-	 * labeled alternative in {@link eppParser#comparacion}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitMenor(eppParser.MenorContext ctx);
-	/**
-	 * Visit a parse tree produced by the {@code Igual}
-	 * labeled alternative in {@link eppParser#comparacion}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitIgual(eppParser.IgualContext ctx);
-	/**
-	 * Visit a parse tree produced by the {@code Distinto}
-	 * labeled alternative in {@link eppParser#comparacion}.
-	 * @param ctx the parse tree
-	 * @return the visitor result
-	 */
-	T visitDistinto(eppParser.DistintoContext ctx);
+	T visitComparacion(eppParser.ComparacionContext ctx);
 	/**
 	 * Visit a parse tree produced by the {@code Menos}
 	 * labeled alternative in {@link eppParser#expresion}.

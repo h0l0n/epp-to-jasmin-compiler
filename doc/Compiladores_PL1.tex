@@ -1,0 +1,800 @@
+\documentclass[12pt,a4paper]{report}
+
+% ======= CONFIGURACIÓN DEL DOCUMENTO =======
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage[table,xcdraw]{xcolor} % incluye soporte para tablas y colores
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{subcaption} % para subfiguras
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{graphicx}   % para incluir imágenes
+\usepackage{caption}    % mejora las leyendas
+\usepackage{subcaption} % permite subfiguras
+\usepackage{float}      % para usar [H]
+
+
+\geometry{margin=2.5cm}
+\onehalfspacing
+
+% ======= ESTILO DE TÍTULOS =======
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\Huge\color{blue!60!black}}
+  {\chaptername\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{blue!70!black}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{blue!50!black}}{\thesubsection}{1em}{}
+
+% ======= ENCABEZADO Y PIE DE PÁGINA =======
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyfoot[C]{\thepage}
+
+% ======= HIPERVÍNCULOS =======
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!70!black,
+    citecolor=blue!70!black
+}
+
+% ======= DOCUMENTO =======
+\begin{document}
+
+% ======= PORTADA ELEGANTE Y PROFESIONAL =======
+\begin{titlepage}
+\newgeometry{top=2.5cm,bottom=2.5cm,left=3cm,right=3cm}
+
+\begin{tikzpicture}[remember picture,overlay]
+  % Círculo decorativo translúcido
+  \fill[blue!20!white,opacity=0.2] (3.5,-5) circle (8cm);
+  % Banda lateral azul
+  \fill[blue!60!black] (0,0) rectangle (3,\paperheight);
+\end{tikzpicture}
+
+% Espaciado general
+\vspace*{2cm}
+
+% ======= CABECERA UNIVERSIDAD =======
+\begin{flushright}
+{\Large \textbf{Universidad de Alcalá}}\\[2pt]
+{\large Grado en Ingeniería de Computadores}\\[1pt]
+\rule{0.8\textwidth}{0.4pt}
+\end{flushright}
+
+\vspace{3.5cm}
+
+% ======= TÍTULO PRINCIPAL =======
+\begin{flushright}
+{\Huge \bfseries Práctica 2: \\[5pt]
+Gramáticas y generadores automáticos}\\[0.5cm]
+{\Large \textit{Diseño de gramáticas, generación de analizadores con ANTLR y construcción de ASTs}}\\[1cm]
+\end{flushright}
+
+% ======= BLOQUE INFORMATIVO =======
+\vfill
+\begin{flushright}
+\textbf{Autor:} Daniel Godoy Velles \\[3pt]
+\textbf{Asignatura:} Compiladores\\[3pt]
+\textbf{Profesor:} Marçal Mora Cantallops \\[3pt]
+\end{flushright}
+
+\vspace{1cm}
+
+% ======= PIE DE PÁGINA DECORATIVO =======
+\begin{flushright}
+\textcolor{gray!50}{\textit{Curso académico 2025 / 2026}}
+\end{flushright}
+
+\restoregeometry
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                                INTRODUCCION                                  %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Introducción}
+
+\section{Objetivos de la práctica}
+\begin{itemize}
+  \item: Aprender a manejar una herramienta de generación de intérpretes de lenguajes.
+  \item Ser capaz de generar analizadores léxicos que reconozcan un lenguaje en concreto.
+  \item Ser capaz de generar analizadores sintácticos que reconozcan un lenguaje en concreto.
+  \item Ser capaz de generar el árbol sintáctico abstracto asociado a una entrada.
+  \item Iniciarse en el concepto de la tabla de símbolos y la gestión de errores.
+\end{itemize}
+
+\section{Elecciones de implementación}
+\paragraph{}
+  La presente práctica se encuentra desarrollada en Visual Studio Code con el plugin \textit{ANTLR4 grammar syntax support} en Java 25.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                               ENUNCIADO — PARTE 1                            %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Parte 1: Generación de ASTs para lenguajes específicos}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%           CSV            %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Árbol sintáctico de un CSV}
+
+\subsection{Nivel Básico}
+
+\paragraph{} 
+Una gramática que permita analizar los archivos CSVs deberá ser capaz de identificar separadores como la coma (,), el punto y coma (;), y la barra vertical (|), además de poder reconocer nuevas líneas para identificar nuevas filas. De la misma forma, los separadores dentro de comillas deben reconocerse como símbolos normales que no aportan estructura.
+
+Asimismo, se debe decidir cómo se manejarán estos separadores y qué tipo de estructuras se permitirán como válidas. Por ejemplo, permitir el intercambio de separadores durante el documento o no:
+
+\begin{verbatim}
+analizador; sintáctico
+árbol; sintáctico
+→ Permitido
+
+analizador; léxico
+secuencia, tokens
+→ ¿No permitido?
+\end{verbatim}
+
+Estas decisiones de diseño, junto con algunas ampliaciones, serán comentadas más ampliamente en la sección correspondiente (\ref{sec:csv_decisiones}). Por ahora, se muestra la gramática capaz de analizar ambos CSVs aportados para la práctica, junto con otro añadido para algunos casos extremos (\ref{fig:csv_grammar_code}). El tercer CSV se mostrará en la sección \ref{sec:csv_pruebas}
+
+\begin{figure}[H]
+    \centering
+    % Subfigura 1
+    \begin{subfigure}[t]{0.8\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{imgs/csv_lexer_code.png}
+        \caption{Código del \textit{lexer}}
+        \label{fig:csv_lexer_code}
+    \end{subfigure}
+    
+    \vspace{1em}
+    
+    \begin{subfigure}[t]{0.8\textwidth}
+        \centering
+        \includegraphics[width=0.8\linewidth]{imgs/csv_parser_code.png}
+        \caption{Código del \textit{parser}}
+        \label{fig:csv_parser_code}
+    \end{subfigure}
+    \caption{Código de gramática}
+    \label{fig:csv_grammar_code}
+\end{figure}
+
+Aquí se muestran los correspondientes ASTs para cada CSV:
+
+\begin{figure}[H]
+    \centering
+    % Subfigura 1
+    \begin{subfigure}[t]{1\textwidth}
+        \centering
+        \includegraphics[width=1\linewidth]{imgs/csv01_tree.png}
+        \caption{Árbol sintáctico CSV1}
+        \label{fig:csv01_tree}
+    \end{subfigure}
+    
+    \vspace{1em}
+    
+    \begin{subfigure}[t]{1\textwidth}
+        \centering
+        \includegraphics[width=1\linewidth]{imgs/csv02_tree.png}
+        \caption{Árbol sintáctico CSV2}
+        \label{fig:csv02_tree}
+    \end{subfigure}
+    \caption{ASTs de cada CSV}
+    \label{fig:csv_grammar_code}
+\end{figure}
+
+
+
+
+\subsection{Nivel medio}
+\begin{itemize}
+  \item Mostrar el árbol en un formato de texto plano legible y minimalista mediante listeners. % TODO: Listener/Visitor que serializa AST
+\end{itemize}
+
+\subsection{Pruebas y validación}
+\label{sec:csv_pruebas}
+\subsubsection{\textit{Lexer} y \textit{Parser}}
+
+Se ha optado por restringir el análisis a un único tipo de separador por archivo, el cual puede ser una coma (\texttt{,}), un punto y coma (\texttt{;}) o una barra vertical (\texttt{|}). De esta forma, el formato es válido únicamente cuando se mantiene el mismo separador a lo largo de todo el documento. Por ejemplo:
+
+\begin{verbatim}
+analizador; sintáctico
+árbol; sintáctico
+→ Permitido
+
+analizador; léxico
+secuencia, tokens
+→ No permitido
+\end{verbatim}
+
+Aunque sería posible delegar esta validación al usuario —asumiendo que los archivos estarán correctamente formateados—, se ha considerado más apropiado que el analizador sea capaz de detectar y reportar inconsistencias. De esta manera, se asegura una estructura correcta en el documento, limitando el posible error humano mediante el informe de errores.
+
+En principio, la presencia de múltiples separadores podría interpretarse como un error semántico, ya que la estructura del archivo seguiría siendo formalmente correcta, aunque conceptualmente incoherente. Sin embargo, se ha decidido tratar este caso como un error estructural, desde la perspectiva que a nivel estructural no es coherente estructurar con diferentes tipos de separadores el mismo documento.
+
+Para admitir varios tipos de separadores, podría haberse definido un único token \texttt{SEPARATOR} en el \textit{lexer}. No obstante, con el fin de detectar que todas las líneas de un mismo archivo comparten el mismo separador, se optó por definir reglas específicas para cada tipo de archivo y para cada tipo de línea. Esto se refleja en la producción principal \texttt{structure}, que puede derivar en tres posibles formas: \texttt{semi\_file}, \texttt{comma\_file} y \texttt{bar\_file}:
+
+De este modo, cada tipo de archivo (\texttt{semi\_file}, \texttt{comma\_file} o \texttt{bar\_file}) se asocia con un conjunto coherente de líneas homogéneas, definidas respectivamente por las reglas \texttt{semi\_line}, \texttt{comma\_line} y \texttt{bar\_line}.  
+
+Esta separación estructural facilita la identificación temprana de errores de formato y asegura que el analizador mantenga consistencia interna durante el proceso de \textit{parsing}.
+
+Por último, cada línea —a su vez— está compuesta por uno o más \texttt{field} de idéntico significado para cada tipo de línea. Estos \textit{field} pueden corresponder a campos sin comillas (\texttt{UNQUOTED}) o entrecomillados (\texttt{QUOTED}).
+
+\subsubsection{Construcción del AST}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{Formato Legible.png}
+    \caption{Formato legible}
+    \label{fig:placeholder}
+\end{figure}
+
+
+% TODO: casos con comillas, separadores mixtos, números y fechas con coma decimal
+\newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%           E++            %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Lenguaje de programación mínimo (E++)}
+\subsection{Descripción del lenguaje}
+
+A continuación, se detallan las capacidades del lenguaje que serán objeto de implementación, análisis y prueba:
+
+\begin{enumerate}
+    \item \textbf{Asignación inicial de variables}: permite inicializar variables mediante la palabra reservada \texttt{asignar}.
+    \item \textbf{Estructuras condicionales}: se utilizan las expresiones con el marcador \texttt{???} para definir la condición, seguidas de las palabras clave \texttt{si ->} y \texttt{no ->} para los bloques condicionales, y \texttt{terminar} para cerrar el bloque.
+    \item \textbf{Anidación de condicionales}: es posible incluir estructuras condicionales dentro de otras, manteniendo la correcta jerarquía de bloques.
+    \item \textbf{Comparaciones lógicas}: se admiten los operadores relacionales habituales de los lenguajes de programación: \texttt{>}, \texttt{<}, \texttt{==} y \texttt{!=}.
+    \item \textbf{Fin de instrucción}: cada sentencia finaliza con el símbolo especial \texttt{;P}.
+    \item \textbf{Salida por pantalla}: el comando \texttt{mostrar} imprime el resultado de una expresión o el valor de una variable.
+    \item \textbf{Tipos de datos soportados}: se reconocen valores numéricos enteros, flotantes y cadenas de texto (strings).
+    \item \textbf{Identificadores}: siguen la convención habitual en los lenguajes de programación, pudiendo contener letras, dígitos y guiones bajos, pero comenzando siempre por una letra o guion bajo.
+    \item \textbf{Operaciones aritméticas}: por el momento, se permiten únicamente las operaciones de suma (\texttt{+}) y resta (\texttt{-}).
+    \item \textbf{Comentarios}: se indican con el símbolo de almohadilla (\texttt{\#}) y deben ocupar una línea completa; no se permiten comentarios al final de una instrucción.
+\end{enumerate}
+
+\subsection{Nivel básico}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Epp_lexer.png}
+        \caption{E++ \textit{lexer}}
+        \label{fig:epp_lexer}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{Epp_parser.png}
+        \caption{E++ \textit{parser}}
+        \label{fig:epp_parser}
+    \end{subfigure}
+    \caption{E++ básico: \textit{lexer} y \textit{parser}.}
+\end{figure}
+
+Exploraremos los casos que el lenguaje debería cumplir en su versión básica, sin ampliaciones. Cada caso pone a prueba una característica específica — anteriormente expuesta — de la gramática y del generador del árbol sintáctico abstracto (AST).
+Estos casos constituyen el núcleo funcional del lenguaje y se ilustrarán mediante ejemplos prácticos y los árboles generados por el \textit{lexer} y el \textit{parser} del lenguaje.
+
+\subsubsection{Declaración}
+
+\begin{verbatim}
+# Inicialización de variables
+asignar a = 20 ;P
+asignar b = 3.5 ;P
+asignar mensaje = "resultado" ;P
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imgs/Epp/Epp_variables_tree.png}
+    \caption{Árbol generado por declaración de entero, flotante y cadena.}
+    \label{Epp_declaracion_tree}
+\end{figure}
+
+\subsubsection{Asignación}
+
+\begin{verbatim}
+# asignar
+_var = 8 ;P
+VAR_ = 9.05 ;P
+var5 = "hola mundo" ;P
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imgs/Epp/asignar_tree.png}
+    \caption{Árbol generado por asignación de entero, flotante y cadena.}
+    \label{Epp_asignacion_tree}
+\end{figure}
+
+\subsubsection{Mostrar}
+
+\begin{verbatim}
+# mostrar
+mostrar b ;P
+mostrar "hola mundo" ;P
+mostrar 9.05 ;P
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imgs/Epp/mostrar_tree.png}
+    \caption{Árbol generado por mostrar identificador, flotante y cadena.}
+    \label{Epp_mostrar_tree}
+\end{figure}
+
+\subsubsection{Suma y resta}
+
+\begin{verbatim}
+# suma y resta
+asignar a = 25 + 6 ;P 
+a = a - 6 + 6.5 ;P 
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\linewidth]{imgs/Epp/suma_resta_tree.png}
+    \caption{Árbol generado por sumas y restas.}
+    \label{Epp_suma_resta_tree}
+\end{figure}
+
+\subsubsection{Condicional y comparación}
+
+\begin{verbatim}
+# condicional y comparación
+a > b ???
+si ->
+    mostrar a ;P
+    mostrar "hola mundo" ;P
+no ->
+    mostrar b ;P 
+terminar
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{imgs/Epp/Epp_condicionales_tree.png}
+    \caption{Árbol generado por un condicional.}
+    \label{Epp_condicional_tree}
+\end{figure}
+
+\subsubsection{Condicional anidado}
+
+\begin{verbatim}
+# condicional con anidación
+a > 2 ???
+si ->
+    a = a - 5 ;P
+    # condicional anidado
+    a == 15 ???
+    si ->
+        mostrar mensaje ;P
+    terminar
+no ->
+    mostrar "a no es mayor que 2" ;P
+terminar
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{imgs/Epp/condicionales_anidados_tree.png}
+    \caption{Árbol generado por un condicional anidado.}
+    \label{Epp_condicional_anidado_tree}
+\end{figure}
+
+\newpage
+\subsubsection{Programa sencillo}
+
+\begin{verbatim}
+# Inicialización de variables
+asignar a = 20 ;P
+asignar b = 3.5 ;P
+asignar mensaje = "resultado" ;P
+
+# Condicional con anidación y else
+a > 2 ???
+si ->
+    a = a - 5 ;P
+    # condicional anidado
+    a == 15 ???
+    si ->
+        mostrar mensaje ;P
+    terminar
+no ->
+    mostrar "a no es mayor que 2" ;P
+terminar
+
+# Segundo condicional sencillo
+b < 10 ???
+si ->
+    mostrar b ;P
+terminar
+
+# Impresión final
+mostrar a ;P
+\end{verbatim}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{imgs/Epp/programa_sencillo_tree.png}
+    \caption{Árbol generado por un programa sencillo.}
+    \label{Epp_basico_declaracion_tree}
+\end{figure}
+
+\subsection{Nivel medio}
+
+Se han añadido las siguientes extensiones:
+
+\begin{enumerate}
+    \item Multiplicación y división (correcta precedencia).
+    \item Nuevos tipos: booleanos y hexadecimales.
+    \item Declaración y utilización de funciones.
+    \item Bucles mientras (while) y para (for).
+\end{enumerate}
+
+Se justifica la adición del las operaciones multiplicación y división debido a la necesidad de operaciones multiplicativas, además de las aditivas. Ampliamente utilizadas en la mayoría de lenguajes.
+
+Se justifica la adición del bucle while y for debido a su gran extensión en la mayoría de lenguajes de programación.
+
+Se justifica la adición de funciones debido a la gran utilidad que suponen en cuanto a reutilización y reusabilidad.
+
+Se justifica la adición del tipo booleano y hexadecimal por su utilidad. En el caso del booleano pues de esta manera se puede realizar un codigo más legible, donde las comparaciones grandes puedan hacerse fuera de una estructura como los condicionales, mientras y para. El hexadecimal se justifica por su utilidad en cuanto a programación de bajo nivel.
+
+\subsubsection{Generación de formato legible del AST}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Formato_legible_ast_epp.png}
+    \caption{Formato legible}
+    \label{fig:placeholder}
+\end{figure}
+
+
+
+
+\subsection{Decisiones de diseño e implementación}
+\subsubsection{Gramática léxica (lexer)}
+
+Es lo más atómico posible, puesto que es la recomendación general utilizada en la mayoría de libros. Esto permite una clara identificación del carácter sin necesidad de observar su cadena exacta. En el caso de definir tokens más generales que agruparan, por ejemplo, todos los caracteres de comparación:
+
+\begin{verbatim}
+    COMP: (MAS | MENOS);
+    fragment MAS: '+';
+    fragment MENOS: '-';
+\end{verbatim}
+
+Identificar posteriormente el significado requeriría observar el valor exacto del \textit{token} bajando hasta el analizador léxico del compilador, lo que haría perder abstracción de los bajos niveles y crearía grandes dependencias.
+% TODO: tokens: IDENT, INT, FLOAT, STRING, COMPARADORES, SUMA/RESTA, MARCADORES (???), (si ->), (no ->), (;P), etc.
+
+\subsubsection{Gramática sintáctica (parser)}
+Se ha decidido dejar el analizador léxico lo más atómico y descriptivo posible, lo cual conlleva que el analizador sintáctico maneje las abstracciones de los \textit{tokens}. Esto, si bien provoca una mayor cantidad de reglas sintácticas, permite el no enmascaramiento del token específico, facilitando la asignación del significado.
+
+Por ello, reglas como \texttt{literal} o \texttt{valor} abstraen del léxico, permitiendo la identificación exacta del \textit{token}.
+
+Puesto que condicional no finaliza con el carácter de fin de instrucción (;P), entonces los bucles mientras y para, además de las declaraciones de funciones, tampoco.
+
+\subsubsection{Mejoras a la gramática anterior}
+FLOTANTE no usa a ENTERO, no hay referencias cruzadas, lo que podía llevar a ambigüedades.
+
+Cada bloque termina con su carácter de fin de bloque, lo que asegura una buena encapsulación del bloque, además de una mejor escalabilidad (cualquier nueva operación sólo debe usar el bloque, sin preocuparse de nada más).
+
+Se acepta, además de un programa vacío, un bloque vacío por coherencia.
+
+Se ha eliminado la redundancia existente en \texttt{asignacion\_valor}, puesto que una expresión ya puede derivar en función, esto creaba un camino alternativo, generando una gramática ambigua en el proceso. 
+
+% TODO: reglas: program, stmt, ifStmt, assign, print, expr, cond, block, etc.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                               ENUNCIADO — PARTE 2                            %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Parte 2: Estanterías de IKEA}
+
+\section{Nivel básico}
+En esta sección se resumen las decisiones de diseño más significativas que se han tomado en la gramática \texttt{Ikea}. Se evita la explicación de decisiones triviales. Por ello, algunas instrucciones o decisiones como la elección del carácter SEPARADOR no se comentan.
+
+\subsection{Estructura global del programa}
+    La regla
+    \[
+      \texttt{montaje : instruccion* EOF;}
+    \]
+    junto con
+    \[
+      \texttt{instruccion : NUMERO GUION (\dots) EOI;}
+    \]
+    establece que cada instrucción:
+    \begin{enumerate}
+      \item está obligatoriamente numerada (\texttt{NUMERO GUION}),
+      \item termina explícitamente en \texttt{EOI} (un punto),
+      \item pertenece a un conjunto cerrado de formas: asignación, unión, giro, repetición o iteración.
+    \end{enumerate}
+    Esto convierte la numeración en parte de la \emph{sintaxis} (no solo del formato), lo que favorece un modelo de referencia por número de línea directo en el análisis semántico (por ejemplo, en las construcciones de repetición).
+
+\subsection{Tipificación sintáctica de las instrucciones}
+    La producción
+    \[
+      \texttt{instruccion : NUMERO GUION ( instruccion\_asignacion } \mid \texttt{ instruccion\_union } \mid \texttt{ instruccion\_giro } \mid \texttt{ instruccion\_repeticion } \mid \texttt{ instruccion\_iteracion ) EOI;}
+    \]
+    refleja una decisión de tipar sintácticamente las operaciones principales del DSL:
+    \begin{itemize}
+      \item cada tipo de operación tiene su propia subgramática,
+      \item no se permite mezclar semánticas distintas en una misma instrucción (p.ej.\ no se puede “unir y girar” en la misma línea).
+    \end{itemize}
+    Esto traslada parte de la verificación de “tipo de instrucción” a la fase sintáctica, simplificando el posterior análisis semántico (cada alternativa tiene expectativas estructurales bien definidas).
+
+\subsection{Modelado de piezas, herrajes y referencias}
+
+\subsubsection{Diferenciación entre referencia simbólica y pieza concreta.}
+ 
+    La distinción léxica y sintáctica
+    \[
+      \texttt{REF : [A-Z]; \quad pieza : REF NUMERO;}
+    \]
+    separa:
+    \begin{itemize}
+      \item \texttt{REF} como identificador lógico de un tipo de pieza (una referencia genérica, un símbolo),
+      \item \texttt{pieza} como entidad concreta de una pieza con índice en funcion el orden de aparición (\texttt{REF NUMERO}).
+    \end{itemize}
+    La regla
+    \[
+      \texttt{pieza\_herraje\_o\_ref : REF } \mid \texttt{ pieza\_opt\_pos } \mid \texttt{ herraje\_opt\_pos;}
+    \]
+    crea un “tipo unión” sintáctico donde una posición de argumento puede ser una referencia abstracta, una pieza concreta (con o sin posición) o un herraje (con o sin posición). Esta decisión permite que existan combinaciones de unión entre piezas y herrajes. En las piezas se puede determinar su posición de tres maneras diferentes:
+
+    \begin{enumerate}
+        \item \textbf{Posición simple:} \texttt{{cara, lado}}.
+        \item \textbf{Posicion específica:} \texttt{{cara, (fraccion, fraccion)}}. Con ánimo de poder indicar posiciones más específicas mediante una división del eje x e y de la cara seleccionada.
+        \item \textbf{Posición en herraje:} \texttt{{posicion} en herraje}. Donde la posicion puede ser simple o específica y el herraje es de la forma especificada anteriormente. Esto permite una unión donde se indica no sólo la posición, sino también el herraje donde debe de unirse, para evitar ambigüedad. 
+    \end{enumerate}
+
+    Por último, se permite la definición de una unión mediante referencias en alguno de los términos de la unión o en ambos. Esta decisión viene motivada por la estructura iterar, en la cual pueden asignarse referencias para dentro del bloque. Sin embargo, esto añade la necesidad de evitar este tipo de instrucción unión fuera de estas estructuras mediante el análisis semántico.
+    
+
+    \subsubsection{Modelado de herrajes con multiplicidad incorporada.}
+    La combinación
+    \[
+      \texttt{HERRAJE : 'h' [1-9][0-9][0-9]+; \qquad herraje\_y\_cantidad : HERRAJE POR NUMERO;}
+    \]
+    codifica en la sintaxis:
+    \begin{itemize}
+      \item que todo herraje es un identificador específico prefijado por \texttt{h} con al menos tres dígitos,
+      \item que la multiplicidad (\texttt{* NUMERO}) forma parte de la estructura sintáctica de la operación, no de un comentario o anotación externa.
+    \end{itemize}
+    Con ello, la gramática garantiza que cada aparición de un herraje va acompañada de una cantidad explícita. Esto permite un fácil reconocimiento del uso de herrajes durante el montaje.
+
+\subsection{Estrategia para posiciones: opcionalidad frente a listas}
+    \subsubsection{Pieza con cero o una posición frente a pieza con lista de posiciones.}
+    Las reglas
+    \[
+      \texttt{pieza\_opt\_pos : pieza posicion\_pieza?;} \qquad
+      \texttt{pieza\_con\_lista\_pos : pieza lista\_pos\_pieza;}
+    \]
+    introducen una distinción sintáctica clara entre:
+    \begin{itemize}
+      \item la pieza con una posición opcional (usada en operaciones como \texttt{unir}),
+      \item la pieza con una lista de posiciones (usada en \texttt{iteracion} y estructuras similares).
+    \end{itemize}
+    Esta decisión sube a la sintaxis una restricción importante: una instrucción de unión no puede, por construcción, recibir “pieza con múltiples posiciones” si la regla de unión solo se basa en \texttt{pieza\_opt\_pos}. La semántica no tiene que validar a posteriori que “unir” no reciba listas de posiciones.
+
+    \subsubsection{Uso sistemático de listas estructuradas para iteración}
+    La familia de reglas:
+    \[
+      \texttt{lista\_pos\_pieza},\ \texttt{lista\_piezas\_con\_pos},\ \texttt{lista\_par\_pieza\_herraje\_o\_ref}
+    \]
+    marca una separación explícita entre:
+    \begin{itemize}
+      \item operaciones binarias (por ejemplo \texttt{union}, que opera sobre dos argumentos),
+      \item operaciones de iteración o repetición, que operan sobre colecciones bien formadas (listas de posiciones, listas de pares, etc.).
+    \end{itemize}
+    Esto permite que la gramática capture qué construcciones están definidas sobre \emph{colecciones} y cuáles sobre \emph{parejas} o \emph{elementos individuales}, sin delegar esa distinción a la semántica.
+
+    Asimismo, clarifica a nivel semántico la diferenciación entre tipos de instrucción iterar. Más sobre ello en la sección \ref{sec:repeticion_iteracion}.
+
+\subsection{Sistema de coordenadas y referencias espaciales}
+    \subsubsection{Coordenadas híbridas: discretas o fraccionales}
+    La definición
+    \[
+      \texttt{posicion : LIZQ (cara SEPARADOR (indicacion | coordenada)) LDER;}
+    \]
+    y
+    \[
+      \texttt{coordenada : PIZQ x = fraccion SEPARADOR y = fraccion PDER;}
+    \]
+    permite dos formas de dirección interna:
+    \begin{itemize}
+      \item una forma \emph{discreta} (\texttt{indicacion}) con un vocabulario fijo (arriba, abajo, izquierda, derecha, etc.),
+      \item una forma \emph{continua} mediante fracciones (\texttt{fraccion}) que expresan coordenadas más finas.
+    \end{itemize}
+    Esta decisión da al lenguaje una doble granularidad: el parser acepta ambas variantes como formas equivalentes de “apuntar” a una zona de la cara, permitiendo definir sin ambigüedad la posición exacta en una cara.
+
+    Por último, se considera importante mencionar que las posiciones siguen siendo, en esencia, ambiguas. Esto se debe al coste de especificación. Si la gramática buscara posiciones inequívocas, sería necesario definir una gran cantidad de especificaciones, generando una gramática mucho más compleja y verbosa.
+
+    \subsubsection{Modelo de caras orientado al dominio}
+    La elección
+    \[
+      \texttt{cara : CARA\_LARGA\_FINA } \mid \texttt{ CARA\_CORTA\_FINA } \mid \texttt{ CARA\_LARGA\_ANCHA;}
+    \]
+    con tokens léxicos específicos (\texttt{la}, \texttt{lf}, \texttt{cf}) refleja un modelo geométrico adaptado a piezas rectangulares con dimensiones distinguibles. Se trata de una decisión orientada al dominio (montaje de muebles)..
+
+    \subsubsection{Separación entre posición y posición pieza}
+    La regla
+    \[
+      \texttt{posicion\_pieza : posicion (EN HERRAJE)?;}
+    \]
+    expresa que la posición en una pieza:
+    \begin{itemize}
+      \item se modela siempre como una coordenada (\texttt{posicion}),
+      \item puede opcionalmente estar asociada a un herraje concreto (\texttt{EN HERRAJE}).
+    \end{itemize}
+    Esta decisión encapsula, a nivel sintáctico, la noción de “herraje en pieza” como un refinamiento de la posición, permitiendo especificar la unión a partir de herrajes ya unidos a alguna pieza.
+
+    
+
+\subsection{Diseño de las instrucciones principales}
+\label{sec:repeticion_iteracion}
+    \subsubsection{Asignación}
+    \subsubsection{Girar}
+
+La instrucción \texttt{girar} se utiliza para especificar la orientación que debe adoptar una pieza con respecto a un sistema de referencia fijo, normalmente asociado al suelo y a la perspectiva del usuario.
+
+Formalmente, la acción se aplica siempre sobre una única pieza, y va seguida de un descriptor direccional (ar, ab, der, izq, etc.) que define la orientación relativa que debe adoptar. Por ejemplo, la instrucción:
+
+\begin{center}
+\texttt{girar A2 ab}
+\end{center}
+
+debe interpretarse como: ``orientar la pieza \texttt{A2} de manera que quede esta lo mas cercana al suelo. Esta notación encapsula la relación entre la pieza y el sistema de referencia global del montaje, permitiendo expresar de forma algo más precisa e cómo debe disponerse una pieza antes de continuar con el ensamblado.
+    
+
+ \subsubsection{Unión binaria con herrajes y herramientas opcionales.}
+    La producción
+  \begin{verbatim}
+      union : pieza_herraje_o_ref CONJUNCION 
+        pieza_herraje_o_ref con_herrajes? usar_herramientas?;
+  \end{verbatim}{}
+establece de manera precisa dos principios fundamentales del diseño sintáctico del lenguaje:
+
+\begin{enumerate}
+  \item la operación \emph{unir} es estrictamente \textbf{binaria}, es decir, siempre combina exactamente dos operandos conectados mediante la conjunción \texttt{y};
+  \item los elementos opcionales relativos a los \emph{herrajes de unión} (\texttt{con\_herrajes}) y a las \emph{herramientas empleadas} (\texttt{usar\_herramientas}) actúan como modificadores semánticos, pero no alteran la aridad de la operación.
+\end{enumerate}
+
+Esta estructura formal garantiza una separación clara entre \textbf{qué se une} (los dos operandos principales) y \textbf{cómo se unen} (qué herrajes intervienen y qué herramientas se requieren). Sin embargo, esta simplicidad sintáctica debe convivir con la variedad de casos prácticos que pueden aparecer en instrucciones reales de montaje. En el diseño del lenguaje propuesto, el operador \texttt{unir} permite cubrir un conjunto amplio y expresivo de combinaciones, entre las cuales se contemplan las siguientes:
+
+\begin{enumerate}
+  \item unión entre dos piezas sin herrajes, en cuyo caso es necesario especificar la posición de ambas piezas;
+  \item unión entre dos piezas utilizando un herraje determinado, lo que igualmente requiere posiciones para ambas;
+  \item unión entre dos piezas empleando varios herrajes distintos;
+  \item unión entre una pieza y un herraje con herraje adicional, requiriéndose posición para la pieza;
+  \item unión entre una pieza y un herraje, donde se exige también la posición de la pieza;
+  \item unión entre una estructura del tipo ``herraje en pieza'' y otro herraje, debiendo especificarse la pieza correspondiente;
+  \item unión entre una estructura ``herraje en pieza'' y una pieza, pudiendo ser necesaria la posición para uno o ambos elementos;
+  \item unión entre dos herrajes, caso en el cual no es necesario indicar posiciones;
+  \item unión entre una pieza sin posición explícita y un herraje o pieza, situación que sólo tiene sentido dentro de una instrucción \texttt{repetir}, donde las posiciones se determinan implícitamente a partir de la lista de posiciones asociada a la repetición.
+\end{enumerate}
+
+La opción (3), que permite especificar una lista de herrajes, es especialmente relevante desde el punto de vista semántico: en determinadas uniones reales es habitual que intervengan varios tipos distintos de herrajes. En este contexto surge la cuestión de cómo asociar herramientas a dichos herrajes. La gramática admite diversas posibilidades, cuyos significados semánticos deben ser resueltos en fases posteriores del análisis:
+
+\begin{enumerate}
+  \item no especificar ninguna herramienta, interpretándose que no se requiere herramienta para ninguno de los herrajes;
+  \item especificar exactamente una herramienta, interpretándose que dicha herramienta es común a todos los herrajes empleados;
+  \item especificar tantas herramientas como herrajes, estableciéndose una correspondencia posicional entre ambos conjuntos.
+\end{enumerate}
+
+Por ejemplo, en la instrucción:
+\[
+  [1043,\,1234] \;\texttt{usar}\; [\text{destornillador},\,\text{martillo}],
+\]
+la correspondencia es directa: el herraje \texttt{1043} requiere \emph{destornillador}, mientras que \texttt{1234} requiere \emph{martillo}. En este caso, el número de herramientas debe coincidir con el número de herrajes, aunque esta verificación es responsabilidad del \emph{analizador semántico} y no del nivel sintáctico.
+
+Asimismo, también se admite la situación inversa: especificar un único herraje (o ninguno) junto con una lista de herramientas. En tal caso, se interpreta que las herramientas se aplican en el orden definido a lo largo del proceso de unión, ya sea con o sin herraje explícito. Este comportamiento ofrece flexibilidad sin comprometer la claridad sintáctica.
+
+Por otro lado, la distinción entre \texttt{piezaConPos} y \texttt{piezaConListaPos} en la gramática responde a la necesidad de evitar construcciones incoherentes: una pieza con múltiples posiciones simultáneas carecería de sentido en un contexto de unión directa, mientras que sí es válida dentro de una instrucción repetitiva, donde cada posición de la lista representa una instancia distinta de la operación.
+
+Finalmente, la opción (9) sólo es semánticamente válida dentro del contexto de una instrucción \texttt{repetir}, en la cual las asignaciones correctas a una referencia provienen de la lista de iteración. Si una instrucción de unión sin posiciones explícitas apareciera fuera de dicho contexto, debería ser rechazada por el analizador semántico. Sin embargo, desde el punto de vista puramente sintáctico, permitir esta construcción aumenta la uniformidad de la gramática sin introducir ambigüedades, delegando la responsabilidad de las restricciones contextuales al análisis semántico.
+
+    \subsubsection{Repetir}
+    Las reglas
+    \[
+      \texttt{instruccion\_repeticion : REPETIR (repetir\_linea } \mid \texttt{ repetir\_multilinea);}
+    \]
+    junto con
+    \[
+      \texttt{repetir\_linea : NUMERO POR NUMERO OPUESTO? anadir\_simple?;}
+    \]
+    \[
+      \texttt{repetir\_multilinea : conj\_numero POR NUMERO OPUESTO? anadir\_complejo?;}
+    \]
+    distinguen sintácticamente:
+    \begin{itemize}
+      \item repetición de una única línea identificada por un número,
+      \item repetición de un conjunto de líneas definido por \texttt{conj\_numero}.
+    \end{itemize}
+    Esta distinción proviene de la posibilidad de diferenciación del tipo de añadir a partir de la propia estructura. Esto introduce en la sintaxis, y no en la semántica, la responsabilidad de decidir que una repetición de una línea con una operación de añadir compleja no aporta un sentido a nivel estructural. También se impide el caso opuesto: repetir complejo con añadir simple.
+
+    \subsubsection{Iterar.}
+
+La instrucción \texttt{iterar} permite recorrer de manera sistemática estructuras repetitivas dentro del proceso de montaje, proporcionando un mecanismo uniforme para aplicar un mismo bloque de acciones sobre un conjunto de elementos relacionados. Esta operación resulta especialmente útil para ensamblajes modulares o simétricos, donde las mismas acciones deben aplicarse a distintas piezas o a las mismas piezas en posiciones múltiples.
+
+Los casos admitidos por la instrucción son los siguientes:
+
+\begin{enumerate}
+  \item \textbf{Iteración sobre una pieza con una lista de posiciones.}  
+  Se permite especificar una pieza seguida de una lista de posiciones, del modo:
+  \[
+    \texttt{Pieza (lista\_posiciones) es X}
+  \]
+  donde el identificador \texttt{X} actúa como variable iterativa. En cada iteración, \texttt{X} se sustituye por la pieza asociada a la posición correspondiente. Así, dentro del bloque iterado, \texttt{X} representa una instancia concreta de la pieza en cada una de las posiciones indicadas en la lista.
+
+  \item \textbf{Iteración simultánea sobre dos piezas con sus respectivas listas de posiciones.}  
+  También se admite la estructura:
+  \[
+    \texttt{Pieza (lista\_posiciones) es X \; y \; Pieza (lista\_posiciones) es Y}
+  \]
+  En este caso, tanto \texttt{X} como \texttt{Y} se asignan en paralelo durante la iteración, tomando en cada paso las posiciones correspondientes de sus respectivas listas. De este modo, el bloque iterado puede operar simultáneamente sobre dos piezas que estén alineadas índice a índice.
+
+  \item \textbf{Iteración sobre una lista de pares de piezas.}  
+  Finalmente, la iteración admite listas estructuradas de la forma:
+  \[
+    \bigl[(P_1, Q_1), (P_2, Q_2), \dotsc\bigr]
+  \]
+  en cuyo caso se declara la instrucción:
+  \[
+    \texttt{lista\_pares es X, Y}
+  \]
+  Durante la iteración, las variables \texttt{X} y \texttt{Y} toman, en cada paso, los valores del par correspondiente. Por ejemplo, dada la lista:
+  \[
+    \bigl[(A1\{la,med\},\; B1\{la,med\}),\; (C1\{la,med\},\; D2\{la,med\})\bigr]
+  \]
+  las sustituciones realizadas en las iteraciones sucesivas serían:
+  \[
+    X = A1\{la,med\},\quad Y = B1\{la,med\}
+  \]
+  en la primera iteración, y
+  \[
+    X = C1\{la,med\},\quad Y = D2\{la,med\}
+  \]
+  en la segunda. En ambos casos, las piezas que incluyen listas de posiciones transportan consigo dicha información posicional, que puede ser utilizada directamente dentro del bloque iterado.
+
+\end{enumerate}
+
+El mecanismo de \texttt{iterar} proporciona así un control estructurado sobre secuencias complejas de operaciones de montaje, promoviendo la compacidad del código de ensamblaje y evitando la redundancia de instrucciones. Las restricciones sobre compatibilidad de longitudes entre listas, o sobre la coherencia posicional entre piezas y sus iteraciones, se delegan al analizador semántico, manteniendo la fase sintáctica general y flexible sin comprometer la validez final de las instrucciones.
+
+
+\subsection{Nivel avanzado}
+\begin{itemize}
+  \item Analizador de secuencia: listar herrajes con cantidades. % TODO: tabla de símbolos
+  \item Listar herramientas necesarias. % TODO: acumuladores/visitor
+  \item (Opcional) Otras métricas útiles derivadas del AST. % TODO: ideas extra
+\end{itemize}
+
+\section{Decisiones de diseño}
+
+
+
+
+\chapter{Uso de IA generativa}
+
+A lo largo del desarrollo del proyecto se ha recurrido a herramientas de inteligencia artificial generativa con distintos fines auxiliares, siempre manteniendo el control humano sobre las decisiones técnicas y de diseño. En particular, la IA se ha empleado para:
+
+\begin{itemize}
+  \item mejorar la organización y legibilidad del código, proponiendo restructuraciones estilísticas sin alterar la lógica original;
+  \item detectar y corregir faltas de ortografía, así como mejorar la presentación general de la memoria y otros documentos asociados;
+  \item generar ejemplos adicionales de código e instrucciones de montaje, utilizados para validar de manera preliminar el correcto funcionamiento de las distintas gramáticas del lenguaje.
+\end{itemize}
+
+En ningún caso se ha utilizado la IA para tomar decisiones de diseño o contenido en las gramáticas desarrolladas. Todas las reglas, construcciones y criterios formales han sido definidos, revisados y validados manualmente. La intervención de la IA se ha limitado estrictamente a tareas de apoyo documental y a la generación de material de prueba destinado a verificar el comportamiento del analizador.
+
+\end{document}

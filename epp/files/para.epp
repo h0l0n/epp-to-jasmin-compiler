@@ -1,0 +1,4 @@
+# bucle para
+para ( asignar a = 0, a > 15,  a+1 ) ->
+    mostrar a;P
+terminar

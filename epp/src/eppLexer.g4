@@ -44,6 +44,7 @@ DISTINTO: '!=';
 
 // ----------- IDENTIFICADOR --------------
 
+BOOLEANO: 'verdadero' | 'falso';
 ID: [A-Za-z_][A-Za-z0-9_]*; // variable o constante
 
 // ----------- NÚMEROS Y CADENAS ----------
@@ -59,8 +60,6 @@ ENTERO: [1-9][0-9]* | '0';
 CADENA: '"' (ESCAPE | .)*? '"';
 
 fragment ESCAPE: '\\' [bnrt"\\];
-
-BOOLEANO: 'verdadero' | 'falso';
 
 // ----------- ESPACIOS Y COMENTARIOS -----
 
