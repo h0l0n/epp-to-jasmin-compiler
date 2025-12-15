@@ -2,28 +2,229 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-
-import javax.print.attribute.SetOfIntegerSyntax;
+import java.util.Stack;
 
 import org.antlr.v4.runtime.tree.ParseTree;
-import org.antlr.v4.runtime.CharStream;
 
 public class SemanticVisitor extends eppParserBaseVisitor<String> {
-    private final CharStream _input;
     private final SymbolTable _table;
     private final Map<ParseTree, EppType> _types = new IdentityHashMap<>();
     private List<EppSemanticError> _errors = new ArrayList<>();
     private int _nextLocalSlot = 0;
+    private int _maxLocalSlots = 0;
     private int _nextLabelNumber = 0;
+    private final Stack<Integer> _scopeStartSlots = new Stack<>();
 
-    SemanticVisitor(CharStream input, SymbolTable table) {
-        this._input = input;
+    SemanticVisitor(SymbolTable table) {
         this._table = table;
     }
 
+    // ----------------- BASES DEL PROGRAMA ----------------
     @Override
     public String visitPrograma(eppParser.ProgramaContext ctx) {
+        StringBuilder code = new StringBuilder();
+
+        for (eppParser.InstruccionContext instr : ctx.instruccion()) {
+            String instrCode = visit(instr);
+            if (instrCode != null) {
+                code.append(instrCode).append("\n");
+            }
+        }
+
+        return code.toString();
+    }
+
+    @Override
+    public String visitBloque(eppParser.BloqueContext ctx) {
+        // Guardar el estado actual de slots antes de entrar al scope
+        this._scopeStartSlots.push(this._nextLocalSlot);
+        this._table.enterScope();
+
+        StringBuilder code = new StringBuilder();
+
+        for (eppParser.InstruccionContext instr : ctx.instruccion()) {
+            String instrCode = visit(instr);
+            if (instrCode != null) {
+                code.append(instrCode).append("\n");
+            }
+        }
+
+        // Restaurar el estado de slots al salir del scope
+        this._table.exitScope();
+        this._nextLocalSlot = this._scopeStartSlots.pop();
+
+        return code.toString();
+    }
+
+    @Override
+    public String visitInstruccion(eppParser.InstruccionContext ctx) {
         return visitChildren(ctx);
+    }
+
+    @Override
+    public String visitInstruccion_simple(eppParser.Instruccion_simpleContext ctx) {
+        // (declaracion_simple | sentencia) FIN_INSTR
+        if (ctx.declaracion_simple() != null)
+            return visit(ctx.declaracion_simple());
+        if (ctx.sentencia() != null)
+            return visit(ctx.sentencia());
+        return "";
+    }
+
+    @Override
+    public String visitInstruccion_bloque(eppParser.Instruccion_bloqueContext ctx) {
+        return visitChildren(ctx);
+    }
+
+    @Override
+    public String visitSentencia(eppParser.SentenciaContext ctx) {
+        return visitChildren(ctx);
+    }
+
+    // --------- BUCLES -------------
+    @Override
+    public String visitMientras(eppParser.MientrasContext ctx) {
+        int labelId = this._nextLabelNumber++;
+
+        String condCode = visit(ctx.comparacion());
+        String bodyCode = visit(ctx.bloque());
+
+        return """
+                WHILE_START%d:
+                    %s
+                    ifeq WHILE_END%d
+                    %s
+                    goto WHILE_START%d
+                WHILE_END%d:
+                """.formatted(
+                labelId,
+                condCode,
+                labelId,
+                bodyCode,
+                labelId,
+                labelId);
+
+    }
+
+    @Override
+    public String visitPara(eppParser.ParaContext ctx) {
+        // Guardar el estado actual de slots antes de entrar al scope del for
+        // La variable declarada en el for solo debe ser visible dentro del bucle
+        this._scopeStartSlots.push(this._nextLocalSlot);
+        this._table.enterScope();
+
+        int labelId = this._nextLabelNumber++;
+
+        String initCode = visit(ctx.declaracion_simple());
+        String condCode = visit(ctx.comparacion());
+
+        String updateCode = visit(ctx.asignacion_valor());
+
+        // Visitar el bloque (que ya maneja su propio scope internamente)
+        String bodyCode = visit(ctx.bloque());
+
+        // Restaurar el estado de slots al salir del scope del for
+        this._table.exitScope();
+        this._nextLocalSlot = this._scopeStartSlots.pop();
+
+        return """
+                ; declaracion
+                %s
+                FOR_START%d:
+                ; comparacion
+                %s
+                ifeq FOR_END%d
+
+                ; bloque
+                %s
+                %s
+                goto FOR_START%d
+                FOR_END%d:
+                        """.formatted(
+                initCode,
+                labelId,
+                condCode,
+                labelId,
+                bodyCode,
+                updateCode,
+                labelId,
+                labelId);
+    }
+
+    @Override
+    public String visitCondicional(eppParser.CondicionalContext ctx) {
+        int labelId = this._nextLabelNumber++;
+        String code = "";
+
+        // 1. Condición
+        String condCode = visit(ctx.comparacion());
+
+        // 2. Bloque verdadero
+        String thenCode = visit(ctx.bloque(0));
+
+        boolean hasElse = ctx.bloque().size() == 2;
+        if (!hasElse) {
+            code = """
+                    %s
+                    ifeq IF_END%d
+                    %s
+                    IF_END%d:
+                    """.formatted(
+                    condCode,
+                    labelId,
+                    thenCode,
+                    labelId);
+        } else {
+            String elseCode = visit(ctx.bloque(1));
+            code = """
+                    %s
+                    ifeq IF_FALSE%d
+                    %s
+                    goto IF_END%d
+
+                    IF_FALSE%d:
+                    %s
+
+                    IF_END%d:
+                    """.formatted(
+                    condCode,
+                    labelId,
+                    thenCode,
+                    labelId,
+                    labelId,
+                    elseCode,
+                    labelId);
+        }
+        return code;
+
+    }
+
+    @Override
+    public String visitImpresion(eppParser.ImpresionContext ctx) {
+        // 1) Código que deja el valor en la pila
+        String exprCode = visit(ctx.expresion());
+        EppType type = getType(ctx.expresion());
+
+        // 2) Elegir la firma de println
+        String descriptor = switch (type) {
+            case INT, BOOL -> "(I)V"; // bool como int 0/1
+            case FLOAT -> "(F)V";
+            case STRING -> "(Ljava/lang/String;)V";
+            default -> {
+                setType(ctx, EppType.ERROR);
+                yield null;
+            }
+        };
+
+        if (descriptor == null)
+            return "";
+
+        // 3) System.out + expr + println
+        return """
+                getstatic java/lang/System/out Ljava/io/PrintStream;
+                %s
+                invokevirtual java/io/PrintStream/println%s
+                """.formatted(exprCode, descriptor);
     }
 
     // ------- COMPARACION -----------
@@ -41,18 +242,33 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
         // 2. Comprobación de tipos básicos
         if (leftType != rightType) {
             setType(ctx, EppType.ERROR);
-            this._errors.add(new OperationTypeError(
-                    ctx.getStart().getLine(), 0, opText, leftType, rightType));
+            this._errors.add(
+                    new OperationTypeError(
+                            ctx.getStart().getLine(),
+                            ctx.getStart().getCharPositionInLine(),
+                            opText,
+                            leftType,
+                            rightType));
             return "";
         }
 
         EppType type = leftType;
 
-        // Por ahora no se permite STRING en comparaciones
-        if (type == EppType.STRING || type == EppType.ERROR) {
+        if (type == EppType.ERROR) {
             setType(ctx, EppType.ERROR);
-            this._errors.add(new OperationTypeError(
-                    ctx.getStart().getLine(), 0, opText, leftType, rightType));
+            return "";
+        }
+
+        // No se permite STRING en comparaciones
+        if (type == EppType.STRING) {
+            setType(ctx, EppType.ERROR);
+            this._errors.add(
+                    new OperationTypeError(
+                            ctx.getStart().getLine(),
+                            ctx.getStart().getCharPositionInLine(),
+                            opText,
+                            leftType,
+                            rightType));
             return "";
         }
 
@@ -80,14 +296,15 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
                 if (!(suffix.equals("eq") || suffix.equals("ne"))) {
                     setType(ctx, EppType.ERROR);
                     this._errors.add(new OperationTypeError(
-                            ctx.getStart().getLine(), 0, opText, leftType, rightType));
+                            ctx.getStart().getLine(),
+                            ctx.getStart().getCharPositionInLine(),
+                            opText, leftType, rightType));
                     return "";
                 }
                 code += emitBoolComparison(suffix, labelId);
             }
             default -> throw new AssertionError("Unexpected type in comparison: " + type);
         }
-        System.out.println(code);
         return code;
     }
 
@@ -97,81 +314,28 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
     public String visitMas(eppParser.MasContext ctx) {
         String leftCode = visit(ctx.expresion());
         String rightCode = visit(ctx.termino());
-
         EppType leftType = getType(ctx.expresion());
         EppType rightType = getType(ctx.termino());
 
-        if (leftType == EppType.ERROR || rightType == EppType.ERROR) {
-            setType(ctx, EppType.ERROR);
-            return "";
-        }
-
-        // TODO: permitir operaciones entre enteros y flotantes
-        if (leftType != rightType) {
-            setType(ctx, EppType.ERROR);
-            this._errors.add(new OperationTypeError(
-                    ctx.getStart().getLine(), 0, "+", leftType, rightType));
-            return "";
-        }
-
-        EppType type = leftType; // cualquier sirve pues son el mismo
-        setType(ctx, type);
-
-        // TODO: HACER CONCATENACION POSIBLE
-        // operacion no disponible para cadenas o booleanos
-        if (type == EppType.STRING || type == EppType.BOOL) {
-            setType(ctx, EppType.ERROR);
-            this._errors.add(new OperationTypeError(
-                    ctx.getStart().getLine(), 0, "+", leftType, rightType));
-        }
-
-        char tchar = getCharType(type);
-
-        return """
-                %s
-                %s
-                %cadd
-                """.formatted(leftCode, rightCode, tchar);
+        return handleBinaryArithmeticOp(
+                leftCode, rightCode,
+                leftType, rightType,
+                "+", "add",
+                ctx);
     }
 
     @Override
     public String visitMenos(eppParser.MenosContext ctx) {
         String leftCode = visit(ctx.expresion());
         String rightCode = visit(ctx.termino());
-
         EppType leftType = getType(ctx.expresion());
         EppType rightType = getType(ctx.termino());
 
-        if (leftType == EppType.ERROR || rightType == EppType.ERROR) {
-            setType(ctx, EppType.ERROR);
-            return "";
-        }
-
-        // TODO: permitir operaciones entre enteros y flotantes
-        if (leftType != rightType) {
-            setType(ctx, EppType.ERROR);
-            this._errors.add(new OperationTypeError(
-                    ctx.getStart().getLine(), 0, "-", leftType, rightType));
-            return "";
-        }
-
-        EppType type = leftType; // cualquier sirve pues son el mismo
-        setType(ctx, type);
-
-        // operacion no disponible para cadenas o booleanos
-        if (!(type == EppType.INT || type == EppType.FLOAT)) {
-            setType(ctx, EppType.ERROR);
-            this._errors.add(new OperationTypeError(
-                    ctx.getStart().getLine(), 0, "-", leftType, rightType));
-        }
-
-        char tchar = getCharType(type);
-
-        return """
-                %s
-                %s
-                %csub
-                """.formatted(leftCode, rightCode, tchar);
+        return handleBinaryArithmeticOp(
+                leftCode, rightCode,
+                leftType, rightType,
+                "-", "sub",
+                ctx);
     }
 
     @Override
@@ -188,82 +352,28 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
     public String visitProducto(eppParser.ProductoContext ctx) {
         String leftCode = visit(ctx.termino());
         String rightCode = visit(ctx.factor());
-
         EppType leftType = getType(ctx.termino());
         EppType rightType = getType(ctx.factor());
 
-        if (leftType == EppType.ERROR || rightType == EppType.ERROR) {
-            setType(ctx, EppType.ERROR);
-            return "";
-        }
-
-        // TODO: permitir operaciones entre enteros y flotantes
-        if (leftType != rightType) {
-            setType(ctx, EppType.ERROR);
-            this._errors.add(new OperationTypeError(
-                    ctx.getStart().getLine(), 0, "*", leftType, rightType));
-            return "";
-        }
-
-        EppType type = leftType; // cualquier sirve pues son el mismo
-        setType(ctx, type);
-
-        // operacion no disponible para cadenas o booleanos
-        if (!(type == EppType.INT || type == EppType.FLOAT)) {
-            setType(ctx, EppType.ERROR);
-            this._errors.add(new OperationTypeError(
-                    ctx.getStart().getLine(), 0, "*", leftType, rightType));
-        }
-
-        char tchar = getCharType(type);
-
-        return """
-                %s
-                %s
-                %cmul
-                """.formatted(leftCode, rightCode, tchar);
-
+        return handleBinaryArithmeticOp(
+                leftCode, rightCode,
+                leftType, rightType,
+                "*", "mul",
+                ctx);
     }
 
     @Override
     public String visitDivision(eppParser.DivisionContext ctx) {
         String leftCode = visit(ctx.termino());
         String rightCode = visit(ctx.factor());
-
         EppType leftType = getType(ctx.termino());
         EppType rightType = getType(ctx.factor());
 
-        if (leftType == EppType.ERROR || rightType == EppType.ERROR) {
-            setType(ctx, EppType.ERROR);
-            return "";
-        }
-
-        // TODO: permitir operaciones entre enteros y flotantes
-        if (leftType != rightType) {
-            setType(ctx, EppType.ERROR);
-            this._errors.add(new OperationTypeError(
-                    ctx.getStart().getLine(), 0, "/", leftType, rightType));
-            return "";
-        }
-
-        EppType type = leftType; // cualquier sirve pues son el mismo
-        setType(ctx, type);
-
-        // operacion no disponible para cadenas o booleanos
-        if (!(type == EppType.INT || type == EppType.FLOAT)) {
-            setType(ctx, EppType.ERROR);
-            this._errors.add(new OperationTypeError(
-                    ctx.getStart().getLine(), 0, "/", leftType, rightType));
-        }
-
-        char tchar = getCharType(type);
-
-        return """
-                %s
-                %s
-                %cdiv
-                """.formatted(leftCode, rightCode, tchar);
-
+        return handleBinaryArithmeticOp(
+                leftCode, rightCode,
+                leftType, rightType,
+                "/", "div",
+                ctx);
     }
 
     @Override
@@ -308,8 +418,11 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
             } else {
                 // not declared
                 symbolType = EppType.ERROR;
-                this._errors.add(new UndefinedSymbolError(
-                        ctx.getStart().getLine(), 0, name));
+                this._errors.add(
+                        new UndefinedSymbolError(
+                                ctx.getStart().getLine(),
+                                ctx.getStart().getCharPositionInLine(),
+                                name));
             }
         } else {
             String litCode = visit(ctx.literal());
@@ -329,26 +442,32 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
         String name = ctx.asignacion_valor().ID().getText();
         setType(ctx, exprType);
 
-        Symbol symbol = new Symbol(name, exprType, this._nextLocalSlot);
-        this._nextLocalSlot++; // todo: quiero que ERROR este dentro de las
-
-        boolean redeclared = !this._table.define(symbol);
-        if (redeclared) {
-            this._errors.add(new SymbolRedeclarationError(ctx.getStart().getLine(), 0, symbol));
+        if (this._table.isDefinedLocal(name)) {
+            this._errors.add(
+                    new SymbolRedeclarationError(
+                            ctx.getStart().getLine(),
+                            ctx.getStart().getCharPositionInLine(),
+                            this._table.resolveLocal(name)));
             setType(ctx, EppType.ERROR);
             return "";
         }
 
+        // no realizar nada si ha dado error en un hijo
         if (exprType == EppType.ERROR) {
-            this._errors.add(new SymbolTypeError(ctx.getStart().getLine(), 0, symbol));
+            setType(ctx, EppType.ERROR);
             return "";
         }
 
+        Symbol symbol = new Symbol(name, exprType, this._nextLocalSlot);
+        this._table.define(symbol);
+        this._nextLocalSlot++;
+
+        // Actualizar el máximo de slots usados
+        if (this._nextLocalSlot > this._maxLocalSlots) {
+            this._maxLocalSlots = this._nextLocalSlot;
+        }
+
         char tchar = getCharType(exprType);
-        System.out.println("""
-                %s
-                %cstore %d \t ; %s
-                """.formatted(code, tchar, symbol.pos(), symbol.name()));
 
         return """
                 %s
@@ -367,17 +486,17 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
         // buscamos en la tabla de simbolos y comprobamos su existencia
         Symbol symbol = this._table.resolve(name);
         if (symbol == null) {
-            this._errors.add(new UndefinedSymbolError(
-                    ctx.getStart().getLine(),
-                    0,
-                    name));
+            this._errors.add(
+                    new UndefinedSymbolError(
+                            ctx.getStart().getLine(),
+                            ctx.getStart().getCharPositionInLine(),
+                            name));
             setType(ctx, EppType.ERROR);
             return "";
         }
 
-        // comprobamos si la expresion da error
+        // comprobamos si la expresion o la asignacion dan error
         if (exprType == EppType.ERROR) {
-            this._errors.add(new SymbolTypeError(ctx.getStart().getLine(), 0, symbol));
             setType(ctx, EppType.ERROR);
             return "";
         }
@@ -387,7 +506,7 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
             this._errors.add(
                     new IncompatibleTypesError(
                             ctx.getStart().getLine(),
-                            0,
+                            ctx.getStart().getCharPositionInLine(),
                             symbol,
                             exprType));
             setType(ctx, EppType.ERROR);
@@ -399,10 +518,7 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
         setType(ctx, exprType);
 
         char tchar = getCharType(exprType);
-        System.out.println("""
-                %s
-                %cstore %d \t ; %s
-                """.formatted(code, tchar, symbol.pos(), symbol.name()));
+
         return """
                 %s
                 %cstore %d \t ; %s
@@ -411,23 +527,35 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
 
     @Override
     public String visitLiteral(eppParser.LiteralContext ctx) {
-        EppType type;
-        if (ctx.BOOLEANO() != null)
-            type = EppType.BOOL;
-        else if (ctx.CADENA() != null)
-            type = EppType.STRING;
-        else if (ctx.ENTERO() != null)
-            type = EppType.INT;
-        else if (ctx.FLOTANTE() != null)
-            type = EppType.FLOAT;
-        else {
-            setType(ctx, EppType.ERROR);
-            // todo: calculate column
-            this._errors.add(new LiteralTypeError(ctx.getStart().getLine(), 0, ctx.getText()));
-            return "";
+        if (ctx.BOOLEANO() != null) {
+            setType(ctx, EppType.BOOL);
+            return ctx.BOOLEANO().getText().equals("verdadero")
+                    ? "iconst_1"
+                    : "iconst_0";
         }
-        setType(ctx, type);
-        return "ldc " + ctx.getText();
+
+        if (ctx.CADENA() != null) {
+            setType(ctx, EppType.STRING);
+            return "ldc " + ctx.getText(); // ya viene con comillas
+        }
+
+        if (ctx.ENTERO() != null) {
+            setType(ctx, EppType.INT);
+            return "ldc " + ctx.getText();
+        }
+
+        if (ctx.FLOTANTE() != null) {
+            setType(ctx, EppType.FLOAT);
+            return "ldc " + ctx.getText();
+        }
+
+        setType(ctx, EppType.ERROR);
+        this._errors.add(
+                new LiteralTypeError(
+                        ctx.getStart().getLine(),
+                        ctx.getStart().getCharPositionInLine(),
+                        ctx.getText()));
+        return "";
     }
 
     private void setType(ParseTree node, EppType type) {
@@ -451,7 +579,137 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
         return this._errors;
     }
 
+    public int getMaxLocalSlots() {
+        return this._maxLocalSlots;
+    }
+
     // FUNCIONES DE UTILIDAD
+
+    /**
+     * Método genérico para manejar operaciones binarias aritméticas (+, -, *, /)
+     * con soporte para promoción de tipos (type coercion)
+     *
+     * @param leftCode  código Jasmin del operando izquierdo
+     * @param rightCode código Jasmin del operando derecho
+     * @param leftType  tipo del operando izquierdo
+     * @param rightType tipo del operando derecho
+     * @param operator  símbolo del operador ("+", "-", "*", "/")
+     * @param jasminOp  operación Jasmin ("add", "sub", "mul", "div")
+     * @param ctx       contexto para reportar errores
+     * @return código Jasmin generado
+     */
+    private String handleBinaryArithmeticOp(
+            String leftCode,
+            String rightCode,
+            EppType leftType,
+            EppType rightType,
+            String operator,
+            String jasminOp,
+            org.antlr.v4.runtime.ParserRuleContext ctx) {
+
+        // 1. Si alguno de los operandos ya tiene error, propagar el error
+        if (leftType == EppType.ERROR || rightType == EppType.ERROR) {
+            setType(ctx, EppType.ERROR);
+            return "";
+        }
+
+        // 2. CASO ESPECIAL: Concatenación de strings (SOLO con operador +)
+        if (operator.equals("+") &&
+                (leftType == EppType.STRING || rightType == EppType.STRING)) {
+
+            setType(ctx, EppType.STRING);
+            StringBuilder code = new StringBuilder();
+
+            code.append("""
+                    ; --- String concatenation ---
+                    new java/lang/StringBuilder
+                    dup
+                    invokespecial java/lang/StringBuilder/<init>()V
+                    """);
+
+            // Append left operand
+            code.append(leftCode).append("\n");
+            code.append(getAppendDescriptor(leftType));
+
+            // Append right operand
+            code.append(rightCode).append("\n");
+            code.append(getAppendDescriptor(rightType));
+
+            code.append("invokevirtual java/lang/StringBuilder/toString()Ljava/lang/String;\n");
+
+            return code.toString();
+        }
+
+        // 3. Verificar que ambos operandos sean numéricos (INT o FLOAT)
+        boolean leftIsNumeric = (leftType == EppType.INT || leftType == EppType.FLOAT);
+        boolean rightIsNumeric = (rightType == EppType.INT || rightType == EppType.FLOAT);
+
+        if (!leftIsNumeric || !rightIsNumeric) {
+            setType(ctx, EppType.ERROR);
+            this._errors.add(
+                    new OperationTypeError(
+                            ctx.getStart().getLine(),
+                            ctx.getStart().getCharPositionInLine(),
+                            operator,
+                            leftType,
+                            rightType));
+            return "";
+        }
+
+        // 4. Determinar el tipo resultante y aplicar promoción de tipos si es necesario
+        EppType resultType;
+        StringBuilder code = new StringBuilder();
+
+        if (leftType == EppType.FLOAT && rightType == EppType.FLOAT) {
+            // FLOAT op FLOAT = FLOAT
+            resultType = EppType.FLOAT;
+            code.append(leftCode).append("\n");
+            code.append(rightCode).append("\n");
+        } else if (leftType == EppType.INT && rightType == EppType.INT) {
+            // INT op INT = INT
+            resultType = EppType.INT;
+            code.append(leftCode).append("\n");
+            code.append(rightCode).append("\n");
+        } else if (leftType == EppType.INT && rightType == EppType.FLOAT) {
+            // INT op FLOAT = FLOAT (promover INT a FLOAT)
+            resultType = EppType.FLOAT;
+            code.append(leftCode).append("\n");
+            code.append("i2f  ; convert int to float\n");
+            code.append(rightCode).append("\n");
+        } else { // leftType == EppType.FLOAT && rightType == EppType.INT
+            // FLOAT op INT = FLOAT (promover INT a FLOAT)
+            resultType = EppType.FLOAT;
+            code.append(leftCode).append("\n");
+            code.append(rightCode).append("\n");
+            code.append("i2f  ; convert int to float\n");
+        }
+
+        setType(ctx, resultType);
+
+        // 5. Generar la operación Jasmin correspondiente
+        char typeChar = getCharType(resultType);
+        code.append(typeChar).append(jasminOp);
+
+        return code.toString();
+    }
+
+    /**
+     * Retorna el descriptor correcto de StringBuilder.append() según el tipo
+     *
+     * @param type tipo del operando a concatenar
+     * @return instrucción Jasmin invokevirtual con el descriptor apropiado
+     */
+    private String getAppendDescriptor(EppType type) {
+        return switch (type) {
+            case STRING ->
+                "invokevirtual java/lang/StringBuilder/append(Ljava/lang/String;)Ljava/lang/StringBuilder;\n";
+            case INT -> "invokevirtual java/lang/StringBuilder/append(I)Ljava/lang/StringBuilder;\n";
+            case FLOAT -> "invokevirtual java/lang/StringBuilder/append(F)Ljava/lang/StringBuilder;\n";
+            case BOOL -> "invokevirtual java/lang/StringBuilder/append(Z)Ljava/lang/StringBuilder;\n";
+            default -> throw new AssertionError("Unexpected type in string concatenation: " + type);
+        };
+    }
+
     private char getCharType(EppType type) {
         switch (type) {
             case INT, BOOL:
@@ -476,9 +734,9 @@ public class SemanticVisitor extends eppParserBaseVisitor<String> {
             case "<":
                 return "lt";
             case ">=":
-                // return "ge";
+                return "ge";
             case "<=":
-                // return "le";
+                return "le";
             default:
                 throw new AssertionError("Unexpected comparation operation: " + opCmp);
         }

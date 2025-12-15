@@ -267,8 +267,8 @@
 % ======= TÍTULO PRINCIPAL =======
 \begin{flushright}
 {\Huge \bfseries Práctica 3: \\[5pt]
-Generación de código intermedio}\\[0.5cm]
-{\Large \textit{Compilador del lenguaje E++ a código intermedio Jasmin para la JVM}}\\[1cm]
+Análisis semántico y generación de código intermedio}\\[0.5cm]
+{\Large \textit{Compilador de CSV a JSON, código Jasmin y Compilador de E++ a código intermedio Jasmin}}\\[1cm]
 \end{flushright}
 
 % ======= BLOQUE INFORMATIVO =======
@@ -299,32 +299,102 @@ Generación de código intermedio}\\[0.5cm]
 
 \section{Objetivos de la práctica}
 
-Los objetivos principales de esta práctica son:
+Los objetivos de esta práctica son:
 
 \begin{itemize}
-  \item Comprender el proceso de generación de código intermedio en un compilador.
-  \item Implementar un generador de código que traduzca programas escritos en el lenguaje E++ a código intermedio Jasmin.
-  \item Familiarizarse con la arquitectura de la máquina virtual de Java (JVM) y su conjunto de instrucciones.
-  \item Aplicar técnicas de análisis semántico para garantizar la corrección de tipos durante la compilación.
-  \item Gestionar recursos de la máquina virtual como variables locales y la pila de operandos.
-  \item Implementar estructuras de control y expresiones mediante saltos condicionales y manipulación de la pila.
-  \item Generar representaciones JSON de archivos CSV mediante análisis sintáctico y semántico.
+  \item Construir un sistema completo de compilación para el lenguaje E++, desde el análisis léxico y sintáctico hasta la generación de código intermedio.
+  \item Generar un analizador léxico y sintáctico capaz de reconocer correctamente la sintaxis del lenguaje definido.
+  \item Implementar un generador de código intermedio que traduzca programas E++ a código Jasmin ejecutable en la JVM.
+  \item Profundizar en el uso de la tabla de símbolos y en el análisis semántico para garantizar la corrección de tipos y la gestión de errores.
+  \item Incorporar mejoras y extensiones adicionales al compilador, como optimizaciones o nuevas características del lenguaje.
 \end{itemize}
+
 
 \section{Contexto de la práctica}
 
-Esta práctica constituye la culminación del trabajo realizado en las prácticas anteriores. Partiendo de la gramática del lenguaje E++ desarrollada en la Práctica 2, se implementa ahora la fase de generación de código intermedio, completando así las fases principales de un compilador:
+Esta práctica constituye la culminación del trabajo realizado en las prácticas anteriores. Partiendo de las gramáticas de CSV y del lenguaje E++ desarrolladas en la Práctica 2, se implementa ahora la fase de generación de código intermedio para cada una, completando así las fases principales de un compilador:
 
 \begin{enumerate}
   \item \textbf{Análisis léxico}: Reconocimiento de tokens del lenguaje.
   \item \textbf{Análisis sintáctico}: Construcción del árbol sintáctico abstracto (AST).
   \item \textbf{Análisis semántico}: Verificación de tipos y gestión de símbolos.
-  \item \textbf{Generación de código}: Traducción a código intermedio Jasmin.
+  \item \textbf{Generación de código}: Traducción a código intermedio (JSON o Jasmin).
 \end{enumerate}
 
 \section{Elecciones de implementación}
 
-La presente práctica se encuentra desarrollada en Visual Studio Code con el plugin \textit{ANTLR4 grammar syntax support} en Java 25. Se ha elegido Jasmin como lenguaje de código intermedio por su naturaleza legible y su estrecha relación con el bytecode de la JVM, lo que facilita la comprensión del proceso de compilación y la depuración del código generado.
+La presente práctica se encuentra desarrollada en Visual Studio Code con el plugin \textit{ANTLR4 grammar syntax support} en Java 25. 
+
+Con el objetivo de facilitar la compilación, generación de código y ejecución de los programas desarrollados, se han implementado varios scripts de ayuda en PowerShell. Estos scripts automatizan tareas repetitivas del proceso de compilación, reduciendo errores manuales y simplificando el flujo de trabajo durante el desarrollo y las pruebas del compilador.
+
+\subsection{Estructura del proyecto}
+
+Antes de mostrar los scripts, se expondrá la estructura de directorio con el fin de comprender el uso de las automatizaciones. El proyecto se organiza en módulos claramente diferenciados por cada apartado requerido: csv (parte 1), jasmin (parte 2) y E++ (parte 3), además de las dependencias externas en lib. En la Figura~\ref{fig:estructura-proyecto} se muestra la estructura general de directorios del proyecto.
+
+\begin{figure}[H]
+\centering
+\begin{verbatim}
+                        PL3
+                        |-- .vscode
+                        |-- csv
+                        |   |-- files
+                        |   |-- src
+                        |       |-- .antlr
+                        |-- epp
+                        |   |-- files
+                        |   |   |-- .antlr
+                        |   |   |-- jasmin
+                        |   |       |-- src
+                        |   |-- src
+                        |       |-- .antlr
+                        |-- jasmin
+                        |   |-- src
+                        |-- lib
+\end{verbatim}
+\caption{Estructura de directorios del proyecto}
+\label{fig:estructura-proyecto}
+\end{figure}
+
+\subsection{Script \texttt{run\_compiler.ps1}}
+
+Este script se encarga de ejecutar cualquiera de los compiladores (csv y E++). Opcionalmente, permite recompilar el módulo antes de la ejecución. Sus principales funciones son:
+
+\begin{itemize}
+  \item Compilar automáticamente el módulo Java si se indica mediante el parámetro correspondiente.
+  \item Ejecutar la clase principal del compilador con las dependencias necesarias, incluyendo el runtime de ANTLR.
+  \item Pasar como argumentos el archivo fuente E++ y el fichero destino Jasmin generado.
+\end{itemize}
+
+De este modo, el proceso completo de compilación del lenguaje fuente a código intermedio Jasmin puede realizarse mediante una única llamada.
+
+\subsection{Script \texttt{jasmin\_run.ps1}}
+
+Este script automatiza el proceso de ensamblado y ejecución del código Jasmin generado por el compilador. Concretamente:
+
+\begin{itemize}
+  \item Ensambla un fichero \texttt{.j} utilizando el ensamblador Jasmin para generar su correspondiente archivo \texttt{.class}.
+  \item Ejecuta la clase resultante directamente sobre la JVM.
+\end{itemize}
+
+Esto permite validar rápidamente el código intermedio generado y comprobar su correcto funcionamiento sin intervención manual adicional.
+
+\subsection{Script de compilación del módulo}
+
+Adicionalmente, se incluye un script destinado a la compilación de los módulos Java del proyecto. Este script permite:
+
+\begin{itemize}
+  \item Generar automáticamente los analizadores léxico y sintáctico mediante ANTLR, de forma opcional.
+  \item Compilar todos los archivos Java del módulo, incluyendo las clases generadas por ANTLR.
+  \item Soportar tanto gramáticas combinadas como gramáticas separadas en lexer y parser.
+\end{itemize}
+
+Gracias a este script, la regeneración de los analizadores y la recompilación del proyecto se integran de forma sencilla en el flujo de desarrollo.
+
+
+
+
+
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                          PARTE 1: CSV A JSON                                 %
@@ -411,12 +481,11 @@ Si bien es técnicamente posible permitir múltiples separadores mediante una gr
 
 \begin{enumerate}
   \item \textbf{Detección temprana de errores}: La inconsistencia en el uso de separadores suele indicar un error del usuario o un problema en la generación del archivo.
-  \item \textbf{Simplicidad del análisis}: Al conocer el separador desde el inicio, el proceso de parsing es más eficiente y el código generado es más claro.
+  \item \textbf{Simplicidad del análisis}: Al conocer el separador desde el inicio, el análisis semántico es más eficiente y el código generado es más claro. Asimismo, el código es más sencillo, pues no es necesario implementar lógica adicional para detectar cambios de separador entre líneas.
   \item \textbf{Conformidad con estándares}: La mayoría de herramientas profesionales (Excel, pandas, etc.) asumen un único separador por archivo.
-  \item \textbf{Facilitación del análisis semántico}: No es necesario implementar lógica adicional para detectar cambios de separador entre líneas.
 \end{enumerate}
 
-Esta decisión convierte lo que podría ser un error semántico (mezcla de separadores) en un error sintáctico, delegando la responsabilidad al parser y simplificando el visitor.
+Esta decisión convierte lo que podría ser un error semántico (mezcla de separadores) en un error sintáctico, delegando la responsabilidad al parser y simplificando el visitor, siguiendo la recomendación "traducción dirigida por la sintaxis" de Louden.
 
 \subsection{Estructura de tres niveles}
 
@@ -457,14 +526,44 @@ Esto acomoda archivos generados por editores de texto que no añaden un salto de
 
 \subsection{Definición de campo}
 
-La regla \texttt{field} acepta campos vacíos, entrecomillados o sin comillas:
+La regla \texttt{field} acepta campos vacíos, entrecomillados o sin comillas. Esto es una mejora en comparación con la práctica anterior, pues se manejaba la posibilidad de vacío en las reglas correspondientes a las líneas, lo cual provocaba dos problemas:
+
+\begin{enumerate}
+    \item \textbf{Identificación de campos vacíos:} los campos vacíos debían identificarse semánticamente, lo cual no es coherente y dificultaba la lógica programática del \textit{parser}.
+    \item \textbf{Extensibilidad:} La gramática previa definía el campo vacío a través de la opcionalidad en \texttt{*\_line}, lo que imponía la responsabilidad de garantizar la coherencia al programador. Esto complicaba la expansión de la gramática, incrementando las posibilidades de error conforme la gramática crecía.
+\end{enumerate}
 
 \begin{lstlisting}[style=ANTLRStyle]
+// gramatica anterior (practica 2)
+semi_line: 
+	field (SEMICOLON field?)*
+	| field? (semicolon field?)+;
 field: (UNQUOTED | QUOTED)?;
 
 QUOTED: '"' ( ESC | . | NEWLINE)*? '"';
 UNQUOTED: (~[;\n\r",|])+;
 \end{lstlisting}
+
+\begin{lstlisting}[style=ANTLRStyle]
+// gramatica actual
+semi_line: field ( SEMICOLON field ) +;
+field: (UNQUOTED | QUOTED)?;
+
+QUOTED: '"' ( ESC | . | NEWLINE)*? '"';
+UNQUOTED: (~[;\n\r",|])+;
+\end{lstlisting}
+
+\subsubsection{Campos vacíos}
+
+La opcionalidad del campo (\texttt{?}) permite columnas vacías:
+
+\begin{verbatim}
+nombre;edad;ciudad
+Juan;25;
+María;;Barcelona
+\end{verbatim}
+
+Esta decisión facilita el procesamiento de datos incompletos, que son comunes en escenarios reales.
 
 \subsubsection{Campos entrecomillados}
 
@@ -481,18 +580,6 @@ Esta capacidad es esencial para datos reales que pueden contener texto libre con
 \subsubsection{Campos sin comillas}
 
 El token \texttt{UNQUOTED} acepta cualquier secuencia de caracteres que no sea un separador o salto de línea. Esto permite flexibilidad para campos simples sin necesidad de entrecomillarlos.
-
-\subsubsection{Campos vacíos}
-
-La opcionalidad del campo (\texttt{?}) permite columnas vacías:
-
-\begin{verbatim}
-nombre;edad;ciudad
-Juan;25;
-María;;Barcelona
-\end{verbatim}
-
-Esta decisión facilita el procesamiento de datos incompletos, que son comunes en escenarios reales.
 
 \subsection{Requisito de múltiples campos}
 
@@ -660,8 +747,6 @@ private int indexOfNth(String text, char ch, int n) {
 }
 \end{lstlisting}
 
-Se verifica la duplicidad antes de añadir la columna a la lista. Esto permite detectar todas las duplicidades, no solo la primera.
-
 \subsection{Validación del contenido}
 
 Para cada línea de contenido, se verifica que el número de campos coincida con el número de columnas del encabezado:
@@ -683,7 +768,14 @@ private String formatLine(List<csvParser.FieldContext> fields,
         return "";
     }
 
-    // Generar JSON para línea válida...
+    // Generar JSON para linea valida...
+}
+
+private String getOriginalLine(ParserRuleContext ctx) {
+    return input.getText(
+        new Interval(
+            ctx.getStart().getStartIndex(),
+            ctx.getStop().getStopIndex()));
 }
 \end{lstlisting}
 
@@ -691,13 +783,13 @@ Esta validación asegura la coherencia estructural del archivo. Una línea con m
 
 \begin{itemize}
   \item Un separador olvidado o añadido por error.
-  \item Datos faltantes o adicionales.
+  \item Datos faltantes (que no vacíos) o adicionales.
   \item Un error en la generación del archivo.
 \end{itemize}
 
 \subsubsection{Posicionamiento del error}
 
-El error se señala al final de la línea (\texttt{lastChar = originalLine.length() + 1}), ya que no es posible determinar con precisión qué campo falta o sobra sin información adicional.
+El error se señala al final de la línea (\texttt{lastChar = originalLine.length() + 1}), ya que no es posible determinar con precisión qué campo falta o sobra sin información adicional de tipo de datos.
 
 \section{Generación de JSON}
 
@@ -708,10 +800,12 @@ Una vez validado el archivo CSV, el visitor genera una representación JSON estr
 El formato de salida es un array de objetos, donde cada objeto representa una fila del CSV:
 
 \begin{verbatim}
-[
-  { nombre: 'Juan', edad: '25', ciudad: 'Madrid' },
-  { nombre: 'María', edad: '30', ciudad: 'Barcelona' }
-]
+[ { nombre: 'Juan', 
+    edad: '25', 
+    ciudad: 'Madrid' },
+  { nombre: 'María', 
+    edad: '30', 
+    ciudad: 'Barcelona' } ]
 \end{verbatim}
 
 Esta representación es directamente utilizable en JavaScript y compatible con la mayoría de herramientas de procesamiento de datos.
@@ -723,23 +817,7 @@ El método \texttt{formatLine} construye cada objeto JSON asociando nombres de c
 \begin{lstlisting}[style=JavaStyle, caption=Generación de objetos JSON (MyCsvVisitor.java)]
 private String formatLine(List<csvParser.FieldContext> fields,
                          ParserRuleContext ctx, boolean isHeader) {
-    if (isHeader)
-        return "";
-
-    if (fields.size() != columns.size()) {
-        int line = ctx.getStart().getLine();
-        String originalLine = getOriginalLine(ctx);
-        int lastChar = originalLine.length() + 1;
-
-        errores.add(
-            new WrongNumberOfFieldsError(
-                line,
-                lastChar,
-                columns.size(),
-                fields.size(),
-                originalLine));
-        return "";
-    }
+    // comprobacion de errores...
 
     StringBuilder sb = new StringBuilder("{ ");
 
@@ -755,13 +833,6 @@ private String formatLine(List<csvParser.FieldContext> fields,
 
     sb.append(" }");
     return sb.toString();
-}
-
-private String getOriginalLine(ParserRuleContext ctx) {
-    return input.getText(
-        new Interval(
-            ctx.getStart().getStartIndex(),
-            ctx.getStop().getStopIndex()));
 }
 \end{lstlisting}
 
@@ -853,499 +924,12 @@ El visitor continúa procesando el archivo incluso después de detectar errores.
 
 Las líneas con errores no se incluyen en el JSON de salida, pero el procesamiento continúa para detectar errores en líneas posteriores.
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%                    PARTE 2: COMPILADOR E++ A JASMIN                          %
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\chapter{Parte 2: Compilador de E++ a Jasmin}
-
-\section{Arquitectura del compilador}
-
-\subsection{Visión general}
-
-El compilador de E++ a Jasmin sigue una arquitectura de múltiples pasadas sobre el árbol sintáctico abstracto. La clase principal \texttt{SemanticVisitor} extiende \texttt{eppParserBaseVisitor<String>}, donde el tipo genérico \texttt{String} representa el código Jasmin generado en cada visita de un nodo del AST.
-
-\subsection{Gramática del lenguaje E++}
-
-El lenguaje E++ está definido mediante dos gramáticas ANTLR: una para el análisis léxico y otra para el análisis sintáctico.
-
-\subsubsection{Gramática léxica}
-
-\begin{lstlisting}[style=ANTLRStyle, caption=Gramática léxica de E++ (eppLexer.g4)]
-lexer grammar eppLexer;
-
-// ----------- SIMBOLOS -------------------
-FIN_INSTR: ';P'; // fin de instruccion
-IGUAL_ASIG: '='; // solo de asignacion
-MARCA_COND: '???'; // marcador de condicion del if
-
-PAR_IZQ: '(';
-PAR_DER: ')';
-COMMA: ',';
-
-INI_BLOQUE: '->';
-FIN_BLOQUE: 'terminar';
-
-DEVOLVER: 'devolver';
-
-// ----------- PALABRAS CLAVE -------------
-
-ASIGNAR: 'asignar';
-MOSTRAR: 'mostrar';
-SI: 'si';
-NO: 'no';
-MIENTRAS: 'mientras';
-PARA: 'para';
-
-// ----------- OPERADORES ARITMETICOS -----
-
-MAS: '+';
-MENOS: '-';
-MULT: '*';
-DIV: '/';
-
-// ----------- COMPARADORES ---------------
-
-MAYOR: '>';
-MENOR: '<';
-IGUAL: '==';
-DISTINTO: '!=';
-
-// ----------- IDENTIFICADOR --------------
-
-BOOLEANO: 'verdadero' | 'falso';
-ID: [A-Za-z_][A-Za-z0-9_]*; // variable o constante
-
-// ----------- NUMEROS Y CADENAS ----------
-
-HEXADECIMAL: '0x' [0-9]+;
-
-FLOTANTE: '.' FRACCION | [1-9][0-9]* '.' FRACCION;
-
-fragment FRACCION: [0-9]* [1-9];
-
-ENTERO: [1-9][0-9]* | '0';
-
-CADENA: '"' (ESCAPE | .)*? '"';
-
-fragment ESCAPE: '\\' [bnrt"\\];
-
-// ----------- ESPACIOS Y COMENTARIOS -----
-
-ESPACIOS: [ \t\r\n]+ -> skip;
-
-COMENTARIO_LINEA: '#' ~[\r\n]* -> skip;
-\end{lstlisting}
-
-\subsubsection{Gramática sintáctica}
-
-\begin{lstlisting}[style=ANTLRStyle, caption=Gramática sintáctica de E++ (eppParser.g4)]
-parser grammar eppParser;
-
-options {
-    tokenVocab = eppLexer;
-}
-
-// ----------- NIVEL SUPERIOR -------------
-
-programa: instruccion* EOF;
-
-bloque: INI_BLOQUE instruccion* FIN_BLOQUE;
-
-instruccion: instruccion_simple | instruccion_bloque;
-
-instruccion_simple: (declaracion_simple | sentencia) FIN_INSTR;
-
-instruccion_bloque:
-    condicional
-    | declaracion_funcion
-    | mientras
-    | para;
-
-sentencia: asignacion_valor | devolver | funcion | impresion;
-
-// ------------- NIVEL INTERMEDIO ---------
-
-declaracion_simple: ASIGNAR asignacion_valor;
-
-declaracion_funcion: ASIGNAR asignacion_funcion;
-
-asignacion_valor: ID IGUAL_ASIG expresion;
-
-asignacion_funcion:
-    ID PAR_IZQ (expresion (COMMA expresion)*)? PAR_DER bloque;
-
-condicional: (comparacion | BOOLEANO) MARCA_COND SI bloque (
-        NO bloque
-    )?;
-
-mientras: (comparacion | BOOLEANO) MARCA_COND MIENTRAS bloque;
-
-para:
-    PARA PAR_IZQ declaracion_simple COMMA comparacion COMMA expresion PAR_DER bloque;
-
-// ------------- ACCIONES -----------------
-
-impresion: MOSTRAR expresion;
-
-// ------------- NIVEL BAJO ----------------
-
-funcion: ID PAR_IZQ (expresion (COMMA expresion)*)? PAR_DER;
-
-devolver: DEVOLVER expresion;
-
-// ------------- ARITMETICA ----------------
-
-comparacion:
-    left = expresion op = (MAYOR | MENOR | IGUAL | DISTINTO) right = expresion;
-
-expresion:
-    expresion MAS termino       # Mas
-    | expresion MENOS termino   # Menos
-    | termino                   # ExprTermino;
-
-termino:
-    termino MULT factor     # Producto
-    | termino DIV factor    # Division
-    | factor                # TermFactor;
-
-factor:
-    PAR_IZQ expresion PAR_DER   # FactorParentesis
-    | funcion                   # FuncionFactor
-    | valor                     # FactorValor;
-
-// ------------- NIVEL ATOMICO -------------
-
-valor: ID | literal;
-
-literal: ENTERO | FLOTANTE | BOOLEANO | CADENA;
-\end{lstlisting}
-
-\subsection{Componentes principales}
-
-\subsubsection{SemanticVisitor}
-
-La clase \texttt{SemanticVisitor} es el núcleo del compilador. Implementa el patrón Visitor de ANTLR para recorrer el AST y genera simultáneamente:
-
-\begin{itemize}
-  \item Código intermedio Jasmin.
-  \item Información de tipos para cada nodo del AST.
-  \item Errores semánticos detectados durante la compilación.
-\end{itemize}
-
-Esta clase mantiene el estado del compilador mediante los siguientes atributos:
-
-\begin{itemize}
-  \item \texttt{\_input}: Flujo de caracteres del archivo fuente, utilizado para reportar errores con información contextual.
-  \item \texttt{\_table}: Tabla de símbolos que gestiona las declaraciones de variables.
-  \item \texttt{\_types}: Mapa que asocia cada nodo del AST con su tipo inferido.
-  \item \texttt{\_errors}: Lista de errores semánticos detectados.
-  \item \texttt{\_nextLocalSlot}: Contador para asignar posiciones (slots) a las variables locales.
-  \item \texttt{\_nextLabelNumber}: Contador para generar etiquetas únicas en las instrucciones de salto.
-\end{itemize}
-
-\subsubsection{SymbolTable}
-
-La tabla de símbolos implementa un diccionario que asocia identificadores con objetos de tipo \texttt{Symbol}. Su diseño es intencionadamente simple, consistente en un único ámbito global, dado que el lenguaje E++ en su versión actual no soporta anidamiento de ámbitos más allá del bloque global del programa.
-
-\begin{lstlisting}[style=JavaStyle, caption=Tabla de símbolos (SymbolTable.java)]
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-public class SymbolTable {
-    private final Map<String, Symbol> _symbols = new HashMap<>();
-
-    /**
-     * Define un simbolo dentro de la tabla de simbolos.
-     * Devuelve True si se ha anadido correctamente.
-     * Devuelve False si el simbolo ya existe.
-     */
-    public boolean define(Symbol symbol) {
-        String name = symbol.name();
-        if (_symbols.containsKey(name)) {
-            return false;
-        }
-        _symbols.put(name, symbol);
-        return true;
-    }
-
-    /**
-     * Busca una simbolo ya declarado
-     */
-    public Symbol resolve(String name) {
-        return _symbols.get(name); // null si no existe
-    }
-
-    public int size() {
-        return _symbols.size();
-    }
-
-    @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder();
-        List<Symbol> symbols = new ArrayList<>(this._symbols.values());
-        symbols.sort((a, b) -> Integer.compare(a.pos(), b.pos()));
-
-        symbols.forEach((symbol) -> sb.append(symbol).append("\n"));
-        return sb.toString();
-    }
-}
-\end{lstlisting}
-
-Las operaciones principales de la tabla de símbolos son:
-
-\begin{itemize}
-  \item \texttt{define(Symbol)}: Registra un nuevo símbolo. Retorna \texttt{false} si el identificador ya existe.
-  \item \texttt{resolve(String)}: Busca un símbolo por su nombre. Retorna \texttt{null} si no existe.
-  \item \texttt{size()}: Retorna el número de símbolos registrados.
-\end{itemize}
-
-\subsubsection{Symbol}
-
-El tipo \texttt{Symbol} es un \textit{record} de Java que encapsula la información de cada variable:
-
-\begin{lstlisting}[style=JavaStyle, caption=Representación de símbolos (Symbol.java)]
-public record Symbol(String name, EppType type, int pos) {
-
-    @Override
-    public String toString() {
-        return "Symbol(name='%s', type=%s, slot=%d)".formatted(name, type, pos);
-    }
-
-}
-\end{lstlisting}
-
-Los componentes del record son:
-
-\begin{itemize}
-  \item \texttt{name}: Identificador de la variable.
-  \item \texttt{type}: Tipo de dato (\texttt{EppType}).
-  \item \texttt{pos}: Posición (slot) en el array de variables locales de la JVM.
-\end{itemize}
-
-\subsubsection{EppType}
-
-El sistema de tipos del lenguaje E++ se define mediante un enumerado simple:
-
-\begin{lstlisting}[style=JavaStyle, caption=Sistema de tipos (EppType.java)]
-public enum EppType {
-    INT, FLOAT, BOOL, STRING, ERROR
-}
-\end{lstlisting}
-
-El tipo \texttt{ERROR} se utiliza para marcar expresiones con errores semánticos, evitando así la propagación de errores en cascada durante el análisis.
-
-\section{Flujo de compilación}
-
-El proceso de compilación se ejecuta en las siguientes etapas:
-
-\begin{enumerate}
-  \item \textbf{Análisis léxico y sintáctico}: ANTLR procesa el archivo fuente y construye el AST.
-  \item \textbf{Análisis semántico y generación de código}: El \texttt{SemanticVisitor} recorre el AST de forma recursiva, realizando:
-  \begin{itemize}
-    \item Verificación y propagación de tipos.
-    \item Gestión de la tabla de símbolos.
-    \item Generación del código Jasmin correspondiente a cada construcción sintáctica.
-    \item Detección y registro de errores semánticos.
-  \end{itemize}
-  \item \textbf{Reporte de resultados}: Si no existen errores, se emite el código Jasmin completo. En caso contrario, se muestran los errores detectados con información de línea y columna.
-\end{enumerate}
-
-\section{Decisiones de diseño}
-
-\subsection{Sistema de tipos}
-
-\subsubsection{Representación de tipos en Jasmin}
-
-Una decisión fundamental en el diseño del compilador es la correspondencia entre los tipos de E++ y los tipos de la JVM. Esta relación se establece mediante el método auxiliar \texttt{getCharType}:
-
-\begin{lstlisting}[style=JavaStyle]
-private char getCharType(EppType type) {
-    switch (type) {
-        case INT, BOOL:
-            return 'i';
-        case FLOAT:
-            return 'f';
-        case STRING:
-            return 'a';
-        default:
-            throw new AssertionError("Unexpected ERROR type");
-    }
-}
-\end{lstlisting}
-
-Los tipos \texttt{INT} y \texttt{BOOL} de E++ se representan ambos mediante enteros de 32 bits en la JVM (prefijo \texttt{i}). Esta decisión se justifica porque la JVM no dispone de un tipo booleano primitivo a nivel de instrucciones; internamente utiliza enteros donde 0 representa \texttt{false} y 1 representa \texttt{true}.
-
-\subsubsection{Verificación estricta de tipos}
-
-El compilador implementa un sistema de tipos estático con verificación estricta. No se permiten conversiones implícitas entre tipos, ni siquiera entre \texttt{INT} y \texttt{FLOAT}. Cualquier operación entre tipos distintos genera un \texttt{OperationTypeError}.
-
-\subsection{Gestión de variables locales}
-
-En la JVM, las variables locales se almacenan en un array indexado, donde cada variable ocupa uno o más \textit{slots} según su tipo. El compilador asigna slots de forma secuencial mediante el contador \texttt{\_nextLocalSlot}.
-
-\subsection{Generación de expresiones aritméticas}
-
-La JVM utiliza una arquitectura de pila para la evaluación de expresiones. El compilador genera código que coloca los operandos en la pila mediante instrucciones \texttt{*load} o \texttt{ldc}, aplica operadores mediante instrucciones aritméticas (\texttt{iadd}, \texttt{fadd}, \texttt{imul}, etc.), y almacena el resultado con instrucciones \texttt{*store}.
-
-A continuación se muestra un ejemplo de la implementación de la suma en el \texttt{SemanticVisitor}:
-
-\begin{lstlisting}[style=JavaStyle, caption=Generación de código para suma (SemanticVisitor.java)]
-@Override
-public String visitMas(eppParser.MasContext ctx) {
-    String leftCode = visit(ctx.expresion());
-    String rightCode = visit(ctx.termino());
-
-    EppType leftType = getType(ctx.expresion());
-    EppType rightType = getType(ctx.termino());
-
-    if (leftType == EppType.ERROR || rightType == EppType.ERROR) {
-        setType(ctx, EppType.ERROR);
-        return "";
-    }
-
-    if (leftType != rightType) {
-        setType(ctx, EppType.ERROR);
-        this._errors.add(new OperationTypeError(
-                ctx.getStart().getLine(), 0, "+", leftType, rightType));
-        return "";
-    }
-
-    EppType type = leftType;
-    setType(ctx, type);
-
-    // operacion no disponible para cadenas o booleanos
-    if (type == EppType.STRING || type == EppType.BOOL) {
-        setType(ctx, EppType.ERROR);
-        this._errors.add(new OperationTypeError(
-                ctx.getStart().getLine(), 0, "+", leftType, rightType));
-    }
-
-    char tchar = getCharType(type);
-
-    return """
-            %s
-            %s
-            %cadd
-            """.formatted(leftCode, rightCode, tchar);
-}
-\end{lstlisting}
-
-El método auxiliar \texttt{getCharType} determina el prefijo de instrucción según el tipo:
-
-\begin{lstlisting}[style=JavaStyle, caption=Mapeo de tipos a prefijos de instrucciones]
-private char getCharType(EppType type) {
-    switch (type) {
-        case INT, BOOL:
-            return 'i';
-        case FLOAT:
-            return 'f';
-        case STRING:
-            return 'a';
-        default:
-            throw new AssertionError("Unexpected ERROR type");
-    }
-}
-\end{lstlisting}
-
-\subsection{Generación de comparaciones}
-
-Las comparaciones en E++ producen un valor booleano. La generación de código para comparaciones utiliza un patrón que coloca explícitamente 0 o 1 en la pila según el resultado de la comparación:
-
-\begin{lstlisting}[style=JasminStyle]
-if_icmp<op> ICMP_TRUE<id>
-    iconst_0
-    goto ICMP_END<id>
-
-ICMP_TRUE<id>:
-    iconst_1
-
-ICMP_END<id>:
-\end{lstlisting}
-
-La implementación en Java del generador de comparaciones es la siguiente:
-
-\begin{lstlisting}[style=JavaStyle, caption=Generación de código para comparaciones enteras]
-private String emitIntComparison(String opSuffix, int labelId) {
-    // Genera el patron estandar: deja 0 o 1 en la pila
-    return """
-            if_icmp%s ICMP_TRUE%d
-                iconst_0
-                goto ICMP_END%d
-
-            ICMP_TRUE%d:
-                iconst_1
-
-            ICMP_END%d:
-            """.formatted(
-            opSuffix,
-            labelId,
-            labelId,
-            labelId,
-            labelId);
-}
-
-private String getCmpSuffix(String opCmp) {
-    switch (opCmp) {
-        case "==":
-            return "eq";
-        case "!=":
-            return "ne";
-        case ">":
-            return "gt";
-        case "<":
-            return "lt";
-        default:
-            throw new AssertionError("Unexpected operation: " + opCmp);
-    }
-}
-\end{lstlisting}
-
-\subsection{Declaración y asignación de variables}
-
-El proceso de declaración de variables implica registrar el símbolo en la tabla de símbolos y generar código para almacenar el valor inicial:
-
-\begin{lstlisting}[style=JavaStyle, caption=Generación de código para declaraciones]
-@Override
-public String visitDeclaracion_simple(eppParser.Declaracion_simpleContext ctx) {
-    // 1. Genero el codigo de la expresion
-    String code = visit(ctx.asignacion_valor().expresion());
-    // 2. Recupero su tipo
-    EppType exprType = getType(ctx.asignacion_valor().expresion());
-    String name = ctx.asignacion_valor().ID().getText();
-    setType(ctx, exprType);
-
-    Symbol symbol = new Symbol(name, exprType, this._nextLocalSlot);
-    this._nextLocalSlot++;
-
-    boolean redeclared = !this._table.define(symbol);
-    if (redeclared) {
-        this._errors.add(new SymbolRedeclarationError(
-            ctx.getStart().getLine(), 0, symbol));
-        setType(ctx, EppType.ERROR);
-        return "";
-    }
-
-    if (exprType == EppType.ERROR) {
-        this._errors.add(new SymbolTypeError(
-            ctx.getStart().getLine(), 0, symbol));
-        return "";
-    }
-
-    char tchar = getCharType(exprType);
-
-    return """
-            %s
-            %cstore %d \t ; %s
-            """.formatted(code, tchar, symbol.pos(), symbol.name());
-}
-\end{lstlisting}
+Aunque se siga generando el JSON, finalmente este se descarta si existe un error o más en el proceso de compilación. Se muestran únicamente los errores en este caso.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%                       EJEMPLOS DE CÓDIGO JASMIN                              %
+%                       PARTE 2: CODIGO JASMIN                              %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\chapter{Ejemplos de código Jasmin}
+\chapter{Parte 2: Código Jasmin}
 
 \section{Introducción}
 
@@ -1361,7 +945,7 @@ El ejemplo más simple posible: un programa que no realiza ninguna operación.
 
 .method public static main([Ljava/lang/String;)V
 
-   ; reservar espacio en la pila, podria ser 0 aqui
+   ; reservar espacio en la pila
    .limit stack 0
 
    ; terminar el main
@@ -1540,7 +1124,7 @@ Este ejemplo muestra cómo implementar comparaciones mediante saltos condicional
   \item \texttt{if\_icmplt Lower}: Compara los dos enteros en la pila. Si 5 < 7, salta a \texttt{Lower}.
   \item Si no salta, ejecuta \texttt{ldc "False"} y salta al final con \texttt{goto EndIf}.
   \item Si salta, ejecuta \texttt{ldc "True"}.
-  \item \texttt{EndIf}: Punto de convergencia donde la pila contiene "True" o "False".
+  \item \texttt{EndIf}: Punto de convergencia donde la pila contiene 'True' o 'False'.
   \item \texttt{astore 0}: Almacena el resultado (una referencia a String) en la variable local 0.
 \end{enumerate}
 
@@ -1640,13 +1224,12 @@ Programa que demuestra el uso de estructuras \texttt{if-else} anidadas.
 
 \subsection{Análisis}
 
-Este ejemplo ilustra varios conceptos avanzados:
+Este ejemplo ilustra varios conceptos:
 
 \begin{enumerate}
   \item \textbf{Anidamiento de condicionales}: Cada nivel de anidamiento requiere sus propias etiquetas únicas.
   \item \textbf{Optimización de referencias}: Se almacena \texttt{System.out} en una variable local (slot 4) para evitar llamar a \texttt{getstatic} repetidamente.
   \item \textbf{Instrucción ifeq}: Compara el valor en la pila con 0. Si es igual, salta a la etiqueta especificada.
-  \item \textbf{Estructura de etiquetas}: Cada condicional tiene tres etiquetas: condición, \texttt{Else}, y \texttt{EndIf}.
 \end{enumerate}
 
 \subsection{Patrón de control de flujo}
@@ -1667,10 +1250,10 @@ Para condicionales sin \texttt{else}, se omite el bloque \texttt{ElseLabel}.
 
 \subsection{Aplicación al compilador}
 
-Este ejemplo muestra la complejidad de implementar condicionales correctamente:
+Este ejemplo muestra como implementar condicionales:
 
 \begin{itemize}
-  \item Cada condicional necesita etiquetas únicas (usando \texttt{\_nextLabelNumber}).
+  \item Cada condicional necesita etiquetas únicas (usando \texttt{\_nextLabelNumber} en el compilador E++).
   \item Los condicionales anidados requieren gestión cuidadosa de la pila de etiquetas.
   \item El bloque \texttt{else} es opcional y debe manejarse correctamente en la gramática.
 \end{itemize}
@@ -1865,7 +1448,7 @@ El método \texttt{visitPara} generará este patrón, extrayendo de la gramátic
 \begin{itemize}
   \item La declaración de inicialización.
   \item La comparación que actúa como condición.
-  \item La expresión de incremento.
+  \item La asignación de incremento.
   \item El bloque de código del cuerpo.
 \end{itemize}
 
@@ -1934,6 +1517,8 @@ Para implementar funciones en E++, el compilador debe:
   \item Manejar el paso de parámetros mediante la pila.
 \end{itemize}
 
+Esta parte no está implementada en el compilador E++.
+
 \section{Función con valor de retorno}
 
 Programa que define una función que retorna un valor entero.
@@ -1999,6 +1584,8 @@ Para implementar la instrucción \texttt{devolver} de E++:
   \item El compilador debe verificar que el tipo de la expresión retornada coincida con el tipo de retorno declarado de la función.
   \item En el punto de llamada, el valor retornado queda disponible en la pila para su uso inmediato.
 \end{itemize}
+
+Esta parte no está implementada en el compilador E++.
 
 \section{Función con un parámetro}
 
@@ -2078,6 +1665,8 @@ Para implementar llamadas a función con parámetros:
   \item Generar \texttt{invokestatic} con el descriptor correcto.
   \item Dentro de la función, los parámetros están accesibles como variables locales numeradas desde 0.
 \end{itemize}
+
+Esta parte no está implementada en el compilador E++.
 
 \section{Función con múltiples parámetros}
 
@@ -2245,7 +1834,7 @@ Para múltiples concatenaciones, es más eficiente usar \texttt{StringBuilder}:
 new java/lang/StringBuilder
 dup
 invokespecial java/lang/StringBuilder/<init>()V
-ldc "El número es: "
+ldc "El numero es: "
 invokevirtual java/lang/StringBuilder/append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 ldc 42
 invokevirtual java/lang/StringBuilder/append(I)Ljava/lang/StringBuilder;
@@ -2254,129 +1843,1376 @@ invokevirtual java/lang/StringBuilder/toString()Ljava/lang/String;
 
 Este enfoque requiere trabajar con objetos y constructores, añadiendo complejidad al compilador.
 
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%                              LIMITACIONES Y TRABAJO FUTURO                   %
+%                    PARTE 3: COMPILADOR E++ A JASMIN                          %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\chapter{Limitaciones y trabajo futuro}
+\chapter{Parte 3: Compilador de E++ a Jasmin}
 
-\section{Limitaciones actuales del compilador E++}
+\section{Arquitectura del compilador}
 
-El compilador implementado presenta las siguientes limitaciones conocidas:
+\subsection{Visión general}
 
-\subsection{Estructuras de control no implementadas}
+El compilador de E++ a Jasmin sigue una arquitectura de una única pasada sobre el árbol sintáctico abstracto. La clase principal \texttt{SemanticVisitor} extiende \newline\texttt{eppParserBaseVisitor<String>}, donde el tipo genérico \texttt{String} representa el código Jasmin generado en cada visita de un nodo del AST.
 
-Aunque la gramática de E++ define estructuras de control como condicionales (\texttt{si/no}), bucles (\texttt{mientras}, \texttt{para}) y funciones, el \texttt{SemanticVisitor} actual no implementa los métodos visitor correspondientes. Estas construcciones sintácticas son reconocidas por el parser pero no generan código Jasmin.
+\subsection{Gramática del lenguaje E++}
 
-La implementación de estas estructuras requeriría:
+El lenguaje E++ está definido mediante dos gramáticas ANTLR: una para el análisis léxico y otra para el análisis sintáctico.
 
-\begin{itemize}
-  \item \textbf{Condicionales}: Generación de etiquetas para los bloques \texttt{si} y \texttt{no}, con saltos condicionales basados en el resultado de la comparación.
-  \item \textbf{Bucles}: Generación de etiquetas para el inicio y el final del bucle, con saltos hacia atrás para la iteración.
-  \item \textbf{Funciones}: Gestión de un marco de pila (\textit{stack frame}), paso de parámetros, y manejo de valores de retorno.
-\end{itemize}
+\subsubsection{Gramática léxica}
 
-\subsection{Concatenación de cadenas}
+\begin{lstlisting}[style=ANTLRStyle, caption=Gramática léxica de E++ (eppLexer.g4)]
+lexer grammar eppLexer;
 
-La concatenación de cadenas mediante el operador \texttt{+} no está implementada. Su incorporación requeriría:
+// ----------- SIMBOLOS -------------------
+FIN_INSTR: ';P'; // fin de instruccion
+IGUAL_ASIG: '='; // solo de asignacion
+MARCA_COND: '???'; // marcador de condicion del if
 
-\begin{enumerate}
-  \item Modificar las reglas de verificación de tipos para permitir operaciones con cadenas.
-  \item Generar código que utilice \texttt{java/lang/StringBuilder} o invoque el método \texttt{concat} de \texttt{String}.
-  \item Gestionar correctamente la pila al trabajar con objetos en lugar de tipos primitivos.
-\end{enumerate}
+PAR_IZQ: '(';
+PAR_DER: ')';
+COMMA: ',';
 
-\subsection{Conversiones de tipo}
+INI_BLOQUE: '->';
+FIN_BLOQUE: 'terminar';
 
-El compilador no realiza conversiones implícitas ni explícitas entre tipos. En particular, operaciones mixtas entre \texttt{INT} y \texttt{FLOAT} no están permitidas. La implementación de conversiones requeriría:
+DEVOLVER: 'devolver';
 
-\begin{itemize}
-  \item Definir reglas de promoción de tipos (por ejemplo, \texttt{INT} a \texttt{FLOAT} en operaciones mixtas).
-  \item Generar instrucciones de conversión de la JVM (\texttt{i2f}, \texttt{f2i}, etc.).
-  \item Decidir si las conversiones son implícitas o requieren una sintaxis explícita en E++.
-\end{itemize}
+// ----------- PALABRAS CLAVE -------------
 
-\subsection{Ámbitos anidados}
+ASIGNAR: 'asignar';
+MOSTRAR: 'mostrar';
+SI: 'si';
+NO: 'no';
+MIENTRAS: 'mientras';
+PARA: 'para';
 
-La tabla de símbolos actual es plana (un único ámbito global). La implementación de funciones o bloques con ámbito local requeriría:
+// ----------- OPERADORES ARITMETICOS -----
 
-\begin{itemize}
-  \item Una pila de tablas de símbolos para manejar ámbitos anidados.
-  \item Reglas de sombreado (\textit{shadowing}) cuando una variable local oculta una global.
-  \item Gestión diferenciada de slots para variables locales de distintos ámbitos.
-\end{itemize}
+MAS: '+';
+MENOS: '-';
+MULT: '*';
+DIV: '/';
 
-\subsection{Gestión de recursos de la JVM}
+// ----------- COMPARADORES ---------------
 
-El código generado actualmente no incluye directivas \texttt{.limit stack} y \texttt{.limit locals}, que especifican el tamaño máximo de la pila de operandos y el número de variables locales. Estas directivas son obligatorias en archivos Jasmin completos. Su cálculo requiere:
+MAYOR: '>';
+MENOR: '<';
+IGUAL: '==';
+DISTINTO: '!=';
 
-\begin{itemize}
-  \item Un análisis de la profundidad máxima de la pila durante la evaluación de expresiones.
-  \item El conteo del número total de slots de variables locales utilizados.
-\end{itemize}
+// ----------- IDENTIFICADOR --------------
 
-\subsection{Estructura completa de clase Jasmin}
+BOOLEANO: 'verdadero' | 'falso';
+ID: [A-Za-z_][A-Za-z0-9_]*; // variable o constante
 
-El código generado consiste únicamente en fragmentos de instrucciones, sin la estructura completa de una clase Jasmin válida. Un archivo Jasmin completo requiere:
+// ----------- NUMEROS Y CADENAS ----------
 
-\begin{lstlisting}[style=JasminStyle]
-.class public NombreClase
-.super java/lang/Object
+FLOTANTE: '.' FRACCION | [1-9][0-9]* '.' FRACCION?;
 
-.method public static main([Ljava/lang/String;)V
-    .limit stack <valor>
-    .limit locals <valor>
+fragment FRACCION: [0-9]* [1-9];
 
-    ; Código generado aquí
+ENTERO: [1-9][0-9]* | '0';
 
-    return
-.end method
+CADENA: '"' (ESCAPE | .)*? '"';
+
+fragment ESCAPE: '\\' [bnrt"\\];
+
+// ----------- ESPACIOS Y COMENTARIOS -----
+
+ESPACIOS: [ \t\r\n]+ -> skip;
+
+COMENTARIO_LINEA: '#' ~[\r\n]* -> skip;
 \end{lstlisting}
 
-\section{Trabajo futuro}
+\subsubsection{Gramática sintáctica}
 
-\subsection{Completar la generación de código}
+\begin{lstlisting}[style=ANTLRStyle, caption=Gramática sintáctica de E++ (eppParser.g4)]
+parser grammar eppParser;
 
-El siguiente paso natural es implementar los métodos visitor para las construcciones sintácticas restantes:
+options {
+    tokenVocab = eppLexer;
+}
+
+// ----------- NIVEL SUPERIOR -------------
+
+programa: instruccion* EOF;
+
+bloque: INI_BLOQUE instruccion* FIN_BLOQUE;
+
+instruccion: instruccion_simple | instruccion_bloque;
+
+instruccion_simple: (declaracion_simple | sentencia) FIN_INSTR;
+
+instruccion_bloque:
+    condicional
+    | declaracion_funcion
+    | mientras
+    | para;
+
+sentencia: asignacion_valor | devolver | funcion | impresion;
+
+// ------------- NIVEL INTERMEDIO ---------
+
+declaracion_simple: ASIGNAR asignacion_valor;
+
+declaracion_funcion: ASIGNAR asignacion_funcion;
+
+asignacion_valor: ID IGUAL_ASIG expresion;
+
+asignacion_funcion:
+    ID PAR_IZQ (expresion (COMMA expresion)*)? PAR_DER bloque;
+
+condicional: (comparacion | BOOLEANO) MARCA_COND SI bloque (
+        NO bloque
+    )?;
+
+mientras: (comparacion | BOOLEANO) MARCA_COND MIENTRAS bloque;
+
+para:
+    PARA PAR_IZQ declaracion_simple COMMA comparacion COMMA expresion PAR_DER bloque;
+
+// ------------- ACCIONES -----------------
+
+impresion: MOSTRAR expresion;
+
+// ------------- NIVEL BAJO ----------------
+
+funcion: ID PAR_IZQ (expresion (COMMA expresion)*)? PAR_DER;
+
+devolver: DEVOLVER expresion;
+
+// ------------- ARITMETICA ----------------
+
+comparacion:
+    left = expresion op = (MAYOR | MENOR | IGUAL | DISTINTO) right = expresion;
+
+expresion:
+    expresion MAS termino       # Mas
+    | expresion MENOS termino   # Menos
+    | termino                   # ExprTermino;
+
+termino:
+    termino MULT factor     # Producto
+    | termino DIV factor    # Division
+    | factor                # TermFactor;
+
+factor:
+    PAR_IZQ expresion PAR_DER   # FactorParentesis
+    | funcion                   # FuncionFactor
+    | valor                     # FactorValor;
+
+// ------------- NIVEL ATOMICO -------------
+
+valor: ID | literal;
+
+literal: ENTERO | FLOTANTE | BOOLEANO | CADENA;
+\end{lstlisting}
+
+\subsection{Componentes principales}
+
+\subsubsection{SemanticVisitor}
+
+La clase \texttt{SemanticVisitor} es el núcleo del compilador. Implementa el patrón Visitor de ANTLR para recorrer el AST y genera simultáneamente:
 
 \begin{itemize}
-  \item \texttt{visitCondicional}: Generar código para \texttt{si/no}.
-  \item \texttt{visitMientras}: Generar código para bucles \texttt{mientras}.
-  \item \texttt{visitPara}: Generar código para bucles \texttt{para}.
-  \item \texttt{visitDeclaracion\_funcion}: Generar métodos adicionales en la clase Jasmin.
-  \item \texttt{visitFuncion}: Generar invocaciones de método.
-  \item \texttt{visitDevolver}: Generar instrucciones de retorno.
+  \item Código intermedio Jasmin.
+  \item Información de tipos para cada nodo del AST.
+  \item Errores semánticos detectados durante la compilación.
 \end{itemize}
 
-\subsection{Optimizaciones}
-
-Una vez completada la generación básica, podrían implementarse optimizaciones:
+Esta clase mantiene el estado del compilador mediante los siguientes atributos:
 
 \begin{itemize}
-  \item \textbf{Evaluación de expresiones constantes}: Calcular en tiempo de compilación expresiones cuyos operandos son todos literales.
-  \item \textbf{Eliminación de código muerto}: No generar código para bloques inalcanzables.
-  \item \textbf{Reutilización de slots}: Reasignar slots de variables cuyo ámbito ha finalizado.
-  \item \textbf{Simplificación de saltos}: Eliminar etiquetas no utilizadas o secuencias de saltos redundantes.
+  \item \texttt{\_table}: Tabla de símbolos que gestiona las declaraciones de variables.
+  \item \texttt{\_types}: Mapa que asocia cada nodo del AST con su tipo inferido.
+  \item \texttt{\_errors}: Lista de errores semánticos detectados.
+  \item \texttt{\_nextLocalSlot}: Contador para asignar posiciones (slots) a las variables locales.
+  \item \texttt{\_maxLocalSlots}: Número máximo de slots locales utilizados durante la ejecución del programa.
+  \item \texttt{\_nextLabelNumber}: Contador para generar etiquetas únicas en las instrucciones de salto.
 \end{itemize}
 
-\subsection{Mejora del sistema de tipos}
+\subsubsection{Scope (Ámbito)}
 
-Posibles extensiones al sistema de tipos incluyen:
+Un \textit{scope} o ámbito representa un nivel de anidamiento donde se declaran variables que tienen un tiempo de vida limitado. En E++, cada bloque de código (\texttt{si}, \texttt{mientras}, \texttt{para}) crea un nuevo scope. Las variables declaradas dentro de un scope solo son visibles dentro de ese bloque y en los bloques anidados dentro de él.
+
+El concepto de scope permite:
 
 \begin{itemize}
-  \item Soporte para arrays.
-  \item Tipos definidos por el usuario (registros, estructuras).
-  \item Comprobación de tipos en tiempo de ejecución para conversiones seguras.
+  \item \textbf{Aislamiento}: Variables declaradas en un bloque no interfieren con variables de otros bloques al mismo nivel.
+  \item \textbf{Shadowing}: Variables en scopes internos pueden tener el mismo nombre que variables en scopes externos, ocultando temporalmente las variables externas.
+  \item \textbf{Gestión automática de memoria}: Al salir de un scope, las variables declaradas en él se liberan automáticamente.
 \end{itemize}
 
-\subsection{Integración con herramientas}
+La implementación de Scope encapsula un mapa de símbolos y su nivel de profundidad:
 
-El compilador podría integrarse con herramientas externas:
+\begin{lstlisting}[style=JavaStyle, caption=Clase Scope (nested en SymbolTable.java)]
+private static class Scope {
+    private final Map<String, Symbol> symbols = new HashMap<>();
+    private final int level; // profundidad del scope (0 = global)
+
+    Scope(int level) {
+        this.level = level;
+    }
+
+    boolean defineLocal(Symbol symbol) {
+        String name = symbol.name();
+        if (symbols.containsKey(name)) {
+            return false; // ya existe en este scope
+        }
+        symbols.put(name, symbol);
+        return true;
+    }
+
+    Symbol resolveLocal(String name) {
+        return symbols.get(name); // busca solo en este scope
+    }
+
+    int getLevel() {
+        return level;
+    }
+
+    Map<String, Symbol> getSymbols() {
+        return symbols;
+    }
+}
+\end{lstlisting}
+
+Cada scope mantiene:
+\begin{itemize}
+  \item \texttt{symbols}: Mapa de nombres de variables a objetos \texttt{Symbol}.
+  \item \texttt{level}: Profundidad del scope (0 = global, 1+ = anidado).
+\end{itemize}
+
+\subsubsection{SymbolTable}
+
+La tabla de símbolos gestiona múltiples scopes mediante una pila (\texttt{Stack<Scope>}). Cuando el compilador entra en un bloque, añade un nuevo scope a la pila; al salir del bloque, elimina el scope de la pila. Esta estructura permite buscar variables desde el scope más interno hacia el más externo, implementando así las reglas de visibilidad léxica del lenguaje.
+
+\begin{lstlisting}[style=JavaStyle, caption=Tabla de símbolos (SymbolTable.java)]
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Stack;
+
+public class SymbolTable {
+    private static class Scope { /* ... implementacion arriba ... */ }
+
+    private final Stack<Scope> _scopes = new Stack<>();
+    private int _currentLevel = -1;
+
+    public SymbolTable() {
+        enterScope(); // crea el scope global (level 0)
+    }
+
+    public void enterScope() {
+        _currentLevel++;
+        _scopes.push(new Scope(_currentLevel));
+    }
+
+    public void exitScope() {
+        if (_scopes.size() <= 1) {
+            throw new IllegalStateException("Cannot exit global scope");
+        }
+        _scopes.pop();
+        _currentLevel--;
+    }
+
+    public boolean define(Symbol symbol) {
+        if (_scopes.isEmpty()) {
+            throw new IllegalStateException("No active scope");
+        }
+        return _scopes.peek().defineLocal(symbol);
+    }
+
+    public Symbol resolve(String name) {
+        // Buscar desde el scope actual hacia afuera
+        for (int i = _scopes.size() - 1; i >= 0; i--) {
+            Symbol symbol = _scopes.get(i).resolveLocal(name);
+            if (symbol != null) {
+                return symbol;
+            }
+        }
+        return null; // no encontrado en ningun scope
+    }
+
+    public Symbol resolveLocal(String name) {
+        if (_scopes.isEmpty()) {
+            return null;
+        }
+        return _scopes.peek().resolveLocal(name);
+    }
+
+    public boolean isDefined(String name) {
+        return resolve(name) != null;
+    }
+
+    public boolean isDefinedLocal(String name) {
+        return resolveLocal(name) != null;
+    }
+
+    public int getCurrentLevel() {
+        return _currentLevel;
+    }
+
+    public int size() {
+        return _scopes.stream()
+                .mapToInt(scope -> scope.getSymbols().size())
+                .sum();
+    }
+
+    public int getScopeCount() {
+        return _scopes.size();
+    }
+
+    // implementado con LLM
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== Symbol Table (").append(_scopes.size())
+          .append(" scopes) ===\n");
+
+        for (int i = _scopes.size() - 1; i >= 0; i--) {
+            Scope scope = _scopes.get(i);
+            sb.append("Scope level ").append(scope.getLevel())
+              .append(i == _scopes.size() - 1 ? " (current)" : "")
+              .append(":\n");
+
+            List<Symbol> symbols = new ArrayList<>(
+                scope.getSymbols().values()
+            );
+            symbols.sort((a, b) -> Integer.compare(a.pos(), b.pos()));
+
+            if (symbols.isEmpty()) {
+                sb.append("  (empty)\n");
+            } else {
+                symbols.forEach(symbol ->
+                    sb.append("  ").append(symbol).append("\n")
+                );
+            }
+        }
+        return sb.toString();
+    }
+}
+\end{lstlisting}
+
+Las operaciones principales de la tabla de símbolos son:
 
 \begin{itemize}
-  \item \textbf{Ensamblador Jasmin}: Invocar automáticamente el ensamblador para generar archivos \texttt{.class}.
-  \item \textbf{JVM}: Ejecutar directamente el bytecode generado.
-  \item \textbf{Depurador}: Incluir información de depuración en el bytecode para facilitar el diagnóstico de errores.
+  \item \texttt{enterScope()}: Crea un nuevo ámbito, incrementando el nivel de anidamiento.
+  \item \texttt{exitScope()}: Sale del ámbito actual, restaurando el ámbito padre.
+  \item \texttt{define(Symbol)}: Registra un símbolo en el scope actual. Retorna \texttt{false} si ya existe en ese scope.
+  \item \texttt{resolve(String)}: Busca un símbolo en todos los scopes (del más interno al más externo). Retorna \texttt{null} si no existe.
+  \item \texttt{resolveLocal(String)}: Busca un símbolo solo en el scope actual. Útil para detectar redeclaraciones.
+  \item \texttt{isDefined(String)}: Verifica si un símbolo existe en cualquier scope.
+  \item \texttt{isDefinedLocal(String)}: Verifica si un símbolo existe en el scope actual.
+  \item \texttt{getCurrentLevel()}: Retorna el nivel de anidamiento actual (0 = global).
+  \item \texttt{size()}: Retorna el número total de símbolos en todos los scopes.
+  \item \texttt{getScopeCount()}: Retorna el número de scopes activos en la pila.
 \end{itemize}
+
+
+
+\subsubsection{Symbol}
+
+El tipo \texttt{Symbol} es un \textit{record} de Java que encapsula la información de cada variable:
+
+\begin{lstlisting}[style=JavaStyle, caption=Representación de símbolos (Symbol.java)]
+public record Symbol(String name, EppType type, int pos) {
+
+    @Override
+    public String toString() {
+        return "Symbol(name='%s', type=%s, slot=%d)".formatted(name, type, pos);
+    }
+
+}
+\end{lstlisting}
+
+Los componentes del record son:
+
+\begin{itemize}
+  \item \texttt{name}: Identificador de la variable.
+  \item \texttt{type}: Tipo de dato (\texttt{EppType}).
+  \item \texttt{pos}: Posición (slot) en el array de variables locales de la JVM.
+\end{itemize}
+
+\subsubsection{EppType}
+
+El sistema de tipos del lenguaje E++ se define mediante un enumerado simple:
+
+\begin{lstlisting}[style=JavaStyle, caption=Sistema de tipos (EppType.java)]
+public enum EppType {
+    INT, FLOAT, BOOL, STRING, ERROR
+}
+\end{lstlisting}
+
+El tipo \texttt{ERROR} se utiliza para marcar expresiones con errores semánticos, evitando así la propagación de errores en cascada (un error lanza otro error, que a su vez lanza otro error...) durante el análisis .
+
+\section{Flujo de compilación}
+
+El proceso de compilación se ejecuta en las siguientes etapas:
+
+\begin{enumerate}
+  \item \textbf{Análisis léxico y sintáctico}: ANTLR procesa el archivo fuente y construye el AST.
+  \item \textbf{Análisis semántico y generación de código}: El \texttt{SemanticVisitor} recorre el AST de forma recursiva, realizando:
+  \begin{itemize}
+    \item Verificación y propagación de tipos.
+    \item Gestión de la tabla de símbolos.
+    \item Generación del código Jasmin correspondiente a cada construcción sintáctica.
+    \item Detección y registro de errores semánticos.
+  \end{itemize}
+  \item \textbf{Reporte de resultados}: Si no existen errores, se emite el código Jasmin completo. En caso contrario, se muestran los errores detectados con información de línea y columna.
+\end{enumerate}
+
+\section{Decisiones de diseño}
+
+\subsection{Scope como clase anidada}
+
+La clase \texttt{Scope} está implementada como una \textit{nested static class} dentro de \texttt{SymbolTable}. Esta decisión de diseño se justifica por varias razones:
+
+\begin{itemize}
+  \item \textbf{Encapsulación}: \texttt{Scope} es un detalle de implementación interno de \texttt{SymbolTable}. Los usuarios del compilador (el \texttt{SemanticVisitor}) no necesitan interactuar directamente con objetos \texttt{Scope}, sino solo con la interfaz pública de \texttt{SymbolTable}.
+
+  \item \textbf{Cohesión}: \texttt{Scope} no tiene significado fuera del contexto de \texttt{SymbolTable}. Es un componente auxiliar que solo existe para ayudar a \texttt{SymbolTable} a gestionar múltiples niveles de ámbitos.
+
+  \item \textbf{Ocultación}: Al declarar \texttt{Scope} como \texttt{private static}, se previene que otras clases creen instancias de \texttt{Scope} o dependan de su implementación interna. Esto facilita cambios futuros en la estructura interna sin afectar el resto del compilador.
+
+  \item \textbf{Organización del código}: Agrupar \texttt{Scope} dentro de \texttt{SymbolTable} mantiene todas las estructuras relacionadas con la gestión de símbolos en un solo archivo, mejorando la legibilidad y mantenibilidad del código.
+\end{itemize}
+
+Esta arquitectura sigue el principio de \textit{information hiding} (ocultación de información), donde los detalles de implementación se mantienen privados y solo se expone una interfaz pública mínima y bien definida.
+
+\subsection{Sistema de tipos}
+
+\subsubsection{Representación de tipos en Jasmin}
+
+Una decisión fundamental en el diseño del compilador es la correspondencia entre los tipos de E++ y los tipos de la JVM. Esta relación se establece mediante el método auxiliar \texttt{getCharType}:
+
+\begin{lstlisting}[style=JavaStyle]
+private char getCharType(EppType type) {
+    switch (type) {
+        case INT, BOOL:
+            return 'i';
+        case FLOAT:
+            return 'f';
+        case STRING:
+            return 'a';
+        default:
+            throw new AssertionError("Unexpected ERROR type");
+    }
+}
+\end{lstlisting}
+
+Los tipos \texttt{INT} y \texttt{BOOL} de E++ se representan ambos mediante enteros de 32 bits en la JVM (prefijo \texttt{i}). Esta decisión se justifica porque la JVM no dispone de un tipo booleano primitivo a nivel de instrucciones; internamente utiliza enteros donde 0 representa \texttt{false} y 1 representa \texttt{true}.
+
+\subsubsection{Promoción automática de tipos (Type Coercion)}
+
+El compilador implementa un sistema de tipos estático con promoción automática entre tipos numéricos. Cuando se realiza una operación aritmética entre \texttt{INT} y \texttt{FLOAT}, el compilador automáticamente promueve el valor entero a punto flotante mediante la instrucción Jasmin \texttt{i2f}.
+
+Las reglas de promoción son:
+\begin{itemize}
+    \item \texttt{INT} + \texttt{INT} = \texttt{INT}
+    \item \texttt{FLOAT} + \texttt{FLOAT} = \texttt{FLOAT}
+    \item \texttt{INT} + \texttt{FLOAT} = \texttt{FLOAT} (el INT se promueve)
+    \item \texttt{FLOAT} + \texttt{INT} = \texttt{FLOAT} (el INT se promueve)
+\end{itemize}
+
+Esta decisión sigue el comportamiento estándar de lenguajes como C, Java y Python, donde las operaciones mixtas resultan en el tipo de mayor precisión.
+
+\subsection{Gestión de variables locales}
+
+\subsubsection{Asignación de slots}
+
+En la JVM, las variables locales se almacenan en un array indexado, donde cada variable ocupa uno o más \textit{slots} según su tipo. El compilador asigna slots de forma secuencial mediante el contador \texttt{\_nextLocalSlot}.
+
+\subsubsection{Reutilización de slots con Stack de Watermarks}
+
+Para optimizar el uso de memoria, el compilador implementa un sistema de reutilización de slots basado en \textit{watermarks} (marcas de agua). Un watermark es el valor de \texttt{\_nextLocalSlot} antes de entrar a un nuevo scope. Al salir del scope, el compilador restaura este valor, liberando automáticamente todos los slots utilizados dentro del scope.
+
+La implementación utiliza una pila (\texttt{Stack<Integer>}) que guarda estos watermarks:
+
+\begin{lstlisting}[style=JavaStyle, caption=Stack de watermarks para reutilización de slots]
+private final Stack<Integer> _scopeStartSlots = new Stack<>();
+
+@Override
+public String visitBloque(eppParser.BloqueContext ctx) {
+    // Guardar watermark antes de entrar al scope
+    this._scopeStartSlots.push(this._nextLocalSlot);
+    this._table.enterScope();
+
+    // ... procesar instrucciones del bloque ...
+
+    // Restaurar watermark al salir del scope
+    this._table.exitScope();
+    this._nextLocalSlot = this._scopeStartSlots.pop();
+
+    return code.toString();
+}
+\end{lstlisting}
+
+Esta técnica permite que variables en bloques sucesivos reutilicen los mismos slots, maximizando la eficiencia en el uso de recursos de la JVM. Por ejemplo, dos bloques \texttt{si} consecutivos pueden usar los mismos slots para sus variables locales.
+
+\subsubsection{Cálculo dinámico de .limit locals}
+
+El compilador rastrea el máximo número de slots utilizados simultáneamente mediante la variable \texttt{\_maxLocalSlots}. Esta se actualiza cada vez que se asigna un nuevo slot:
+
+\begin{lstlisting}[style=JavaStyle]
+this._nextLocalSlot++;
+if (this._nextLocalSlot > this._maxLocalSlots) {
+    this._maxLocalSlots = this._nextLocalSlot;
+}
+\end{lstlisting}
+
+El valor de \texttt{\_maxLocalSlots} se utiliza posteriormente para generar la directiva \texttt{.limit locals} en el código Jasmin, en lugar de usar un valor hardcodeado. Esto resulta en código más eficiente y permite detectar automáticamente cuando un programa excede los límites de la JVM (máximo 65535 variables locales).
+
+\subsection{Generación de expresiones aritméticas}
+
+\subsubsection{Método genérico para operaciones binarias}
+
+La JVM utiliza una arquitectura de pila para la evaluación de expresiones. El compilador genera código que coloca los operandos en la pila mediante instrucciones \texttt{*load} o \texttt{ldc}, aplica operadores mediante instrucciones aritméticas (\texttt{iadd}, \texttt{fadd}, \texttt{imul}, etc.), y almacena el resultado con instrucciones \texttt{*store}.
+
+Para evitar duplicación de código, se implementó un método genérico \texttt{handleBinaryArithmeticOp} que maneja todas las operaciones binarias (+, -, *, /) con soporte para promoción de tipos:
+
+\begin{lstlisting}[style=JavaStyle, caption=Método genérico para operaciones aritméticas]
+private String handleBinaryArithmeticOp(
+        String leftCode, String rightCode,
+        EppType leftType, EppType rightType,
+        String operator, String jasminOp,
+        ParserRuleContext ctx) {
+
+    // 1. Propagar errores
+    if (leftType == EppType.ERROR || rightType == EppType.ERROR) {
+        setType(ctx, EppType.ERROR);
+        return "";
+    }
+
+    // 2. Verificar que sean numericos
+    boolean leftIsNumeric = (leftType == EppType.INT ||
+                             leftType == EppType.FLOAT);
+    boolean rightIsNumeric = (rightType == EppType.INT ||
+                              rightType == EppType.FLOAT);
+
+    if (!leftIsNumeric || !rightIsNumeric) {
+        setType(ctx, EppType.ERROR);
+        this._errors.add(new OperationTypeError(...));
+        return "";
+    }
+
+    // 3. Promocion de tipos y generacion de codigo
+    EppType resultType;
+    StringBuilder code = new StringBuilder();
+
+    if (leftType == EppType.INT && rightType == EppType.INT) {
+        resultType = EppType.INT;
+        code.append(leftCode).append("\n").append(rightCode);
+    } else if (leftType == EppType.FLOAT && rightType == EppType.FLOAT) {
+        resultType = EppType.FLOAT;
+        code.append(leftCode).append("\n").append(rightCode);
+    } else if (leftType == EppType.INT && rightType == EppType.FLOAT) {
+        resultType = EppType.FLOAT;
+        code.append(leftCode).append("\ni2f  ; promote int to float\n")
+            .append(rightCode);
+    } else { // FLOAT + INT
+        resultType = EppType.FLOAT;
+        code.append(leftCode).append("\n").append(rightCode)
+            .append("\ni2f  ; promote int to float");
+    }
+
+    setType(ctx, resultType);
+    char typeChar = getCharType(resultType);
+    code.append("\n").append(typeChar).append(jasminOp);
+
+    return code.toString();
+}
+\end{lstlisting}
+
+Los métodos visitor individuales ahora simplemente delegan en este método genérico:
+
+\begin{lstlisting}[style=JavaStyle, caption=Uso del método genérico]
+@Override
+public String visitMas(eppParser.MasContext ctx) {
+    String leftCode = visit(ctx.expresion());
+    String rightCode = visit(ctx.termino());
+    EppType leftType = getType(ctx.expresion());
+    EppType rightType = getType(ctx.termino());
+
+    return handleBinaryArithmeticOp(
+        leftCode, rightCode, leftType, rightType,
+        "+", "add", ctx);
+}
+\end{lstlisting}
+
+Esta arquitectura reduce significativamente la duplicación de código (de 200 líneas aprox. a 80 líneas aprox.) y garantiza comportamiento consistente entre todas las operaciones aritméticas.
+
+No obstante, se podría argumentar que el analizador semántico realiza muchas comprobaciones, las cuales podrían ser reducidas con la creación de otras reglas sintácticas. Si bien esto es cierto, también reduce la flexibilidad futura del compilador. En este caso, se ha optado por una mayor extensibilidad, pues se ha implementado la posibilidad de concatenar diferentes tipos de datos.
+
+\subsubsection{Concatenación de strings}
+
+El operador \texttt{+} también soporta concatenación de strings cuando al menos uno de los operandos es de tipo \texttt{STRING}. El compilador genera código que utiliza \texttt{java/lang/StringBuilder} con los descriptores de método apropiados para cada tipo:
+
+\begin{itemize}
+    \item \texttt{append(Ljava/lang/String;)} para STRING
+    \item \texttt{append(I)} para INT
+    \item \texttt{append(F)} para FLOAT
+    \item \texttt{append(Z)} para BOOL
+\end{itemize}
+
+\begin{lstlisting}[style=JavaStyle, caption=Generación de código para concatenación]
+// Dentro de handleBinaryArithmeticOp
+if (operator.equals("+") &&
+    (leftType == EppType.STRING || rightType == EppType.STRING)) {
+
+    code.append("""
+        new java/lang/StringBuilder
+        dup
+        invokespecial java/lang/StringBuilder/<init>()V
+        """);
+
+    code.append(leftCode).append("\n");
+    code.append(getAppendDescriptor(leftType));
+
+    code.append(rightCode).append("\n");
+    code.append(getAppendDescriptor(rightType));
+
+    code.append("invokevirtual java/lang/StringBuilder/toString()");
+
+    return code.toString();
+}
+\end{lstlisting}
+
+Esto permite expresiones como \lstinline|"Edad: " + 25| que generan el resultado \lstinline|"Edad: 25"|.
+
+
+\subsection{Generación de comparaciones}
+
+Las comparaciones en E++ producen un valor booleano. El compilador soporta comparaciones entre tipos \texttt{INT}, \texttt{FLOAT} y \texttt{BOOL}, con las siguientes restricciones:
+
+\begin{itemize}
+    \item Ambos operandos deben ser del mismo tipo (no se permite promoción en comparaciones)
+    \item No se permiten comparaciones con \texttt{STRING}
+    \item Para \texttt{BOOL} solo se permiten operadores de igualdad (\texttt{==}, \texttt{!=})
+    \item Para \texttt{INT} y \texttt{FLOAT} se permiten todos los operadores: \texttt{==}, \texttt{!=}, \texttt{>}, \texttt{<}, \texttt{>=}, \texttt{<=}
+\end{itemize}
+
+\subsubsection{Método principal: visitComparacion}
+
+El método \texttt{visitComparacion} gestiona todas las comparaciones y delega la generación de código según el tipo:
+
+\begin{lstlisting}[style=JavaStyle, caption=Gestión de comparaciones por tipo]
+@Override
+public String visitComparacion(eppParser.ComparacionContext ctx) {
+    // 1. Visitar hijos y obtener codigo
+    String leftCode = visit(ctx.left);
+    String rightCode = visit(ctx.right);
+
+    EppType leftType = getType(ctx.left);
+    EppType rightType = getType(ctx.right);
+    String opText = ctx.op.getText(); // ">", "<", "==", "!="
+
+    // 2. Comprobacion de tipos
+    if (leftType != rightType) {
+        setType(ctx, EppType.ERROR);
+        this._errors.add(new OperationTypeError(...));
+        return "";
+    }
+
+    EppType type = leftType;
+
+    if (type == EppType.ERROR) {
+        setType(ctx, EppType.ERROR);
+        return "";
+    }
+
+    // No se permite STRING en comparaciones
+    if (type == EppType.STRING) {
+        setType(ctx, EppType.ERROR);
+        this._errors.add(new OperationTypeError(...));
+        return "";
+    }
+
+    // El resultado de cualquier comparacion es BOOL
+    setType(ctx, EppType.BOOL);
+
+    // 3. Generacion de codigo segun tipo
+    String code = """
+            %s
+            %s
+            """.formatted(leftCode, rightCode);
+
+    int labelId = this._nextLabelNumber++;
+    String suffix = getCmpSuffix(opText); // "gt", "lt", "eq", "ne", "ge", "le"
+
+    switch (type) {
+        case INT -> {
+            code += emitIntComparison(suffix, labelId);
+        }
+        case FLOAT -> {
+            code += emitFloatComparison(suffix, labelId);
+        }
+        case BOOL -> {
+            // Para BOOL solo tienen sentido == y != (eq/ne)
+            if (!(suffix.equals("eq") || suffix.equals("ne"))) {
+                setType(ctx, EppType.ERROR);
+                this._errors.add(new OperationTypeError(...));
+                return "";
+            }
+            code += emitBoolComparison(suffix, labelId);
+        }
+        default -> throw new AssertionError("Unexpected type: " + type);
+    }
+    return code;
+}
+\end{lstlisting}
+
+\subsubsection{Métodos auxiliares para generación de código}
+
+\begin{lstlisting}[style=JavaStyle, caption=Conversión de operadores a sufijos]
+private String getCmpSuffix(String opCmp) {
+    switch (opCmp) {
+        case "==":
+            return "eq";  // equal
+        case "!=":
+            return "ne";  // not equal
+        case ">":
+            return "gt";  // greater than
+        case "<":
+            return "lt";  // less than
+        case ">=":
+            return "ge";  // greater or equal
+        case "<=":
+            return "le";  // less or equal
+        default:
+            throw new AssertionError("Unexpected operation: " + opCmp);
+    }
+}
+\end{lstlisting}
+
+\paragraph{Comparaciones enteras (INT):}
+
+Las comparaciones entre enteros utilizan instrucciones \texttt{if\_icmp*} que comparan los dos valores en el tope de la pila:
+
+\begin{lstlisting}[style=JavaStyle, caption=Generación de comparaciones INT]
+private String emitIntComparison(String opSuffix, int labelId) {
+    // Genera el patron estandar: deja 0 o 1 en la pila
+    return """
+            if_icmp%s ICMP_TRUE%d
+                iconst_0
+                goto ICMP_END%d
+
+            ICMP_TRUE%d:
+                iconst_1
+
+            ICMP_END%d:
+            """.formatted(
+            opSuffix,
+            labelId,
+            labelId,
+            labelId,
+            labelId);
+}
+\end{lstlisting}
+
+Este patrón funciona de la siguiente manera:
+\begin{enumerate}
+    \item Si la comparación es verdadera, salta a \texttt{ICMP\_TRUE}
+    \item Si es falsa, coloca 0 (\texttt{false}) en la pila y salta al final
+    \item En \texttt{ICMP\_TRUE} coloca 1 (\texttt{true}) en la pila
+    \item Ambos caminos convergen en \texttt{ICMP\_END}
+\end{enumerate}
+
+\paragraph{Comparaciones de punto flotante (FLOAT):}
+
+Las comparaciones entre flotantes requieren la instrucción \texttt{fcmpl} que compara dos valores \texttt{float} y deja en la pila -1, 0 o 1 según el resultado:
+
+\begin{lstlisting}[style=JavaStyle, caption=Generación de comparaciones FLOAT]
+private String emitFloatComparison(String opSuffix, int labelId) {
+    return """
+            fcmpl
+            if%s FCMP_TRUE%d
+                iconst_0
+                goto FCMP_END%d
+
+            FCMP_TRUE%d:
+                iconst_1
+
+            FCMP_END%d:
+            """.formatted(
+            opSuffix,
+            labelId,
+            labelId,
+            labelId,
+            labelId);
+}
+\end{lstlisting}
+
+La instrucción \texttt{fcmpl} compara dos valores float y produce:
+\begin{itemize}
+    \item -1 si el primer valor es menor que el segundo
+    \item 0 si ambos valores son iguales
+    \item 1 si el primer valor es mayor que el segundo
+    \item 1 si alguno de los valores es NaN (Not a Number)
+\end{itemize}
+
+Después, se utiliza una instrucción \texttt{if*} (sin el prefijo \texttt{\_icmp}) para comparar el resultado con cero.
+
+\paragraph{Comparaciones booleanas (BOOL):}
+
+Para booleanos solo se permiten operadores de igualdad. Como los booleanos se representan como enteros (0/1), se usa el mismo patrón que para enteros:
+
+\begin{lstlisting}[style=JavaStyle, caption=Generación de comparaciones BOOL]
+private String emitBoolComparison(String opSuffix, int labelId) {
+    return """
+            if_icmp%s BCMP_TRUE%d
+                iconst_0
+                goto BCMP_END%d
+
+            BCMP_TRUE%d:
+                iconst_1
+
+            BCMP_END%d:
+            """.formatted(
+            opSuffix, // "eq" o "ne"
+            labelId,
+            labelId,
+            labelId,
+            labelId
+    );
+}
+\end{lstlisting}
+
+Aunque el código es idéntico a \texttt{emitIntComparison}, se mantiene como método separado por claridad semántica y para facilitar futuras extensiones (por ejemplo, si se decidiera representar booleanos de forma diferente).
+
+Estas comparaciones son utilizadas directamente en las estructuras de condicionales y bucles.
+
+\subsection{Declaración y asignación de variables}
+
+E++ distingue entre la \textit{declaración} de una variable nueva y la \textit{asignación} de valor a una variable existente. Ambas operaciones tienen validaciones semánticas diferentes y generan código similar, pero con pasos de verificación distintos.
+
+\subsubsection{Declaración de variables (visitDeclaracion\_simple)}
+
+La declaración de una variable nueva implica:
+\begin{enumerate}
+    \item Evaluar la expresión de inicialización
+    \item Verificar que la variable no existe en el scope actual (permite shadowing)
+    \item Asignar un slot de variable local
+    \item Registrar el símbolo en la tabla de símbolos
+    \item Actualizar el número de slots usados
+    \item Actualizar el contador de máximo uso de slots
+    \item Generar código para almacenar el valor
+\end{enumerate}
+
+\begin{lstlisting}[style=JavaStyle, caption=Declaración de variables]
+@Override
+public String visitDeclaracion_simple(eppParser.Declaracion_simpleContext ctx) {
+    // 1. Genero el codigo de la expresion y visito todos sus hijos
+    String code = visit(ctx.asignacion_valor().expresion());
+    // 2. Despues de visitarla, ya puedo recuperar su tipo
+    EppType exprType = getType(ctx.asignacion_valor().expresion());
+    String name = ctx.asignacion_valor().ID().getText();
+    setType(ctx, exprType);
+
+    // Verificar redeclaracion SOLO en el scope actual
+    if (this._table.isDefinedLocal(name)) {
+        this._errors.add(
+            new SymbolRedeclarationError(
+                ctx.getStart().getLine(),
+                ctx.getStart().getCharPositionInLine(),
+                this._table.resolveLocal(name)));
+        setType(ctx, EppType.ERROR);
+        return "";
+    }
+
+    // No realizar nada si ha dado error en un hijo
+    if (exprType == EppType.ERROR) {
+        setType(ctx, EppType.ERROR);
+        return "";
+    }
+
+    // Crear simbolo y asignar slot
+    Symbol symbol = new Symbol(name, exprType, this._nextLocalSlot);
+    this._table.define(symbol);
+    this._nextLocalSlot++;
+
+    // Actualizar el maximo de slots usados
+    if (this._nextLocalSlot > this._maxLocalSlots) {
+        this._maxLocalSlots = this._nextLocalSlot;
+    }
+
+    char tchar = getCharType(exprType);
+
+    return """
+            %s
+            %cstore %d \t ; %s
+            """.formatted(code, tchar, symbol.pos(), symbol.name());
+}
+\end{lstlisting}
+
+\textbf{Nota importante}: El método usa \texttt{isDefinedLocal()} en lugar de \texttt{isDefined()}. Esto permite el \textit{shadowing}: una variable en un scope interno puede tener el mismo nombre que una variable en un scope externo, ocultándola temporalmente.
+
+\subsubsection{Asignación de valor a variables existentes (visitAsignacion\_valor)}
+
+La asignación a una variable existente requiere validaciones diferentes:
+\begin{enumerate}
+    \item Evaluar la expresión del lado derecho
+    \item Verificar que la variable existe (busca en todos los scopes)
+    \item Verificar compatibilidad de tipos (no se permite cambiar el tipo)
+    \item Generar código para almacenar el nuevo valor en el slot existente
+\end{enumerate}
+
+\begin{lstlisting}[style=JavaStyle, caption=Asignación a variables existentes]
+@Override
+public String visitAsignacion_valor(eppParser.Asignacion_valorContext ctx) {
+    String name = ctx.ID().getText();
+    // 1. Visitamos la expresion para guardar el tipo y las operaciones
+    String code = visit(ctx.expresion());
+    // 2. Recogemos el tipo
+    EppType exprType = getType(ctx.expresion());
+
+    // Buscamos en la tabla de simbolos y comprobamos su existencia
+    Symbol symbol = this._table.resolve(name);
+    if (symbol == null) {
+        this._errors.add(
+            new UndefinedSymbolError(
+                ctx.getStart().getLine(),
+                ctx.getStart().getCharPositionInLine(),
+                name));
+        setType(ctx, EppType.ERROR);
+        return "";
+    }
+
+    // Comprobamos si la expresion o la asignacion dan error
+    if (exprType == EppType.ERROR) {
+        setType(ctx, EppType.ERROR);
+        return "";
+    }
+
+    // Comprobamos la compatibilidad de tipos
+    if (symbol.type() != exprType) {
+        this._errors.add(
+            new IncompatibleTypesError(
+                ctx.getStart().getLine(),
+                ctx.getStart().getCharPositionInLine(),
+                symbol,
+                exprType));
+        setType(ctx, EppType.ERROR);
+        return "";
+    }
+
+    // La variable esta definida, no ha dado error y es del mismo tipo
+    setType(ctx, exprType);
+
+    char tchar = getCharType(exprType);
+
+    return """
+            %s
+            %cstore %d \t ; %s
+            """.formatted(code, tchar, symbol.pos(), symbol.name());
+}
+\end{lstlisting}
+
+\subsubsection{Diferencias clave entre declaración y asignación}
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|p{3cm}|p{5cm}|p{5cm}|}
+\hline
+\textbf{Aspecto} & \textbf{Declaración} & \textbf{Asignación} \\
+\hline
+Búsqueda de variable 
+& \texttt{isDefinedLocal()} (solo scope actual) 
+& \texttt{resolve()} (todos los scopes) \\
+\hline
+Comportamiento 
+& Error si existe localmente 
+& Error si no existe en ningún scope \\
+\hline
+Shadowing 
+& Permitido 
+& No aplica \\
+\hline
+Asignación de slot 
+& Nuevo slot 
+& Usa slot existente \\
+\hline
+Actualización de \_maxLocalSlots 
+& Sí 
+& No \\
+\hline
+Tipo de error 
+& \texttt{SymbolRedeclarationError} 
+& \texttt{UndefinedSymbolError} \\
+\hline
+\end{tabular}
+\caption{Comparación entre declaración y asignación de variables}
+\end{table}
+
+
+\subsubsection{Generación de código de almacenamiento}
+
+Ambos métodos generan código Jasmin idéntico para almacenar el valor:
+
+\begin{lstlisting}[style=JasminStyle]
+; Codigo de la expresion (deja valor en la pila)
+<tipo>store <slot>  ; nombre_variable
+\end{lstlisting}
+
+El método auxiliar \texttt{getCharType()} convierte el tipo E++ al prefijo Jasmin apropiado:
+\begin{itemize}
+    \item \texttt{INT} → \texttt{i} → \texttt{istore}
+    \item \texttt{FLOAT} → \texttt{f} → \texttt{fstore}
+    \item \texttt{BOOL} → \texttt{i} → \texttt{istore} (los booleanos se representan como enteros)
+    \item \texttt{STRING} → \texttt{a} → \texttt{astore} (referencias a objetos)
+\end{itemize}
+
+\section{Sistema de errores semánticos}
+
+El compilador E++ implementa un sistema robusto de detección y reporte de errores semánticos. Este sistema está diseñado para detectar errores durante el análisis semántico, reportarlos con información precisa de ubicación, y evitar la propagación en cascada de errores derivados.
+
+\subsection{Jerarquía de errores}
+
+Los errores semánticos se modelan mediante una interfaz \texttt{sealed} que garantiza exhaustividad en las verificaciones de tipo:
+
+\begin{lstlisting}[style=JavaStyle, caption=Jerarquía de errores semánticos]
+// sealed da exhaustividad en switches
+public sealed interface EppSemanticError
+        permits
+        SymbolRedeclarationError,
+        UndefinedSymbolError,
+        LiteralTypeError,
+        IncompatibleTypesError,
+        OperationTypeError {
+
+    int line();
+    int col();
+    String message();
+}
+\end{lstlisting}
+
+El modificador \texttt{sealed} de Java 17 restringe qué clases pueden implementar esta interfaz, permitiendo que el compilador verifique exhaustividad en expresiones \texttt{switch} sin necesidad de una cláusula \texttt{default}.
+
+\subsection{Tipos de errores}
+
+\subsubsection{SymbolRedeclarationError}
+
+\textbf{Cuándo ocurre}: Se produce cuando se intenta declarar una variable que ya existe en el scope actual.
+
+\textbf{Ejemplo}:
+\begin{lstlisting}[language=Java]
+asignar x = 10;P
+asignar x = 20;P  // Error: x ya declarada en este scope
+\end{lstlisting}
+
+\textbf{Implementación}:
+\begin{lstlisting}[style=JavaStyle]
+public record SymbolRedeclarationError(
+        int line,
+        int col,
+        Symbol symbol) implements EppSemanticError {
+
+    @Override
+    public String message() {
+        return String.format(
+            "The symbol '%s' is already declared in the current scope",
+            symbol.name());
+    }
+}
+\end{lstlisting}
+
+\textbf{Nota}: Este error se detecta usando \texttt{isDefinedLocal()}, lo que permite shadowing (una variable en un scope interno puede tener el mismo nombre que una en un scope externo).
+
+\subsubsection{UndefinedSymbolError}
+
+\textbf{Cuándo ocurre}: Se produce cuando se intenta usar una variable que no ha sido declarada en ningún scope visible.
+
+\textbf{Ejemplo}:
+\begin{lstlisting}[language=Java]
+mostrar y;P  // Error: y no ha sido declarada
+\end{lstlisting}
+
+\textbf{Implementación}:
+\begin{lstlisting}[style=JavaStyle]
+public record UndefinedSymbolError(
+        int line,
+        int col,
+        String name) implements EppSemanticError {
+
+    @Override
+    public String message() {
+        return String.format("The symbol '%s' is not declared", name);
+    }
+}
+\end{lstlisting}
+
+\subsubsection{IncompatibleTypesError}
+
+\textbf{Cuándo ocurre}: Se produce cuando se intenta asignar un valor de un tipo a una variable de otro tipo incompatible.
+
+\textbf{Ejemplo}:
+\begin{lstlisting}[language=Java]
+asignar x = 10;P      // x es INT
+x = "hola";P          // Error: no se puede asignar STRING a INT
+\end{lstlisting}
+
+\textbf{Implementación}:
+\begin{lstlisting}[style=JavaStyle]
+public record IncompatibleTypesError(
+        int line,
+        int col,
+        Symbol symbol,
+        EppType assignedType) implements EppSemanticError {
+
+    @Override
+    public String message() {
+        return "Assigned type '%s' to '%s'"
+            .formatted(assignedType.toString(), symbol.type());
+    }
+}
+\end{lstlisting}
+
+\subsubsection{OperationTypeError}
+
+\textbf{Cuándo ocurre}: Se produce cuando se intenta realizar una operación con tipos incompatibles.
+
+\textbf{Ejemplos}:
+\begin{lstlisting}[language=Java]
+5 + "texto";P       // Error: no se puede sumar INT con STRING
+                    // (a menos que sea concatenacion)
+10 > verdadero;P    // Error: no se puede comparar INT con BOOL
+"abc" == "def";P    // Error: comparaciones con STRING no permitidas
+verdadero > falso;P // Error: BOOL solo admite == y !=
+\end{lstlisting}
+
+\textbf{Implementación}:
+\begin{lstlisting}[style=JavaStyle]
+public record OperationTypeError(
+        int line,
+        int col,
+        String operator,
+        EppType leftType,
+        EppType rightType) implements EppSemanticError {
+
+    @Override
+    public String message() {
+        return "Incompatible types in operation '%s': tried to operate %s with %s"
+                .formatted(operator, leftType, rightType);
+    }
+}
+\end{lstlisting}
+
+\subsubsection{LiteralTypeError}
+
+\textbf{Cuándo ocurre}: Se produce cuando un literal tiene un formato inválido o no puede ser parseado correctamente.
+
+\textbf{Ejemplo}:
+\begin{lstlisting}[language=Java]
+asignar x = 999999999999999999999;P  // Error: entero fuera de rango
+\end{lstlisting}
+
+\textbf{Implementación}:
+\begin{lstlisting}[style=JavaStyle]
+public record LiteralTypeError(
+        int line,
+        int col,
+        String literalText) implements EppSemanticError {
+
+    @Override
+    public String message() {
+        return "Unexpected literal type: " + literalText;
+    }
+}
+\end{lstlisting}
+
+\textbf{Implementación}:
+\begin{lstlisting}[style=JavaStyle]
+public record SymbolTypeError(
+        int line,
+        int col,
+        Symbol symbol) implements EppSemanticError {
+
+    @Override
+    public String message() {
+        return "Type error for symbol '" + symbol.name() +
+               "': inferred type " + symbol.type();
+    }
+}
+\end{lstlisting}
+
+\subsection{Mecanismo de propagación de errores}
+
+El compilador utiliza el tipo especial \texttt{EppType.ERROR} para marcar expresiones que contienen errores y evitar la propagación en cascada de mensajes de error redundantes.
+
+\subsubsection{Principio de propagación}
+
+Cuando se detecta un error en un nodo del AST:
+\begin{enumerate}
+    \item Se registra el error en la lista \texttt{\_errors}
+    \item Se marca el nodo con \texttt{setType(ctx, EppType.ERROR)}
+    \item Se retorna cadena vacía (\texttt{""}) para evitar generar código inválido
+\end{enumerate}
+
+Los nodos padre verifican si sus hijos tienen \texttt{EppType.ERROR} y, si es así, propagan el error sin generar nuevos mensajes.
+
+\subsubsection{Ejemplo de propagación}
+
+\begin{lstlisting}[style=JavaStyle, caption=Propagación en operaciones aritméticas]
+private String handleBinaryArithmeticOp(...) {
+    // 1. Si alguno de los operandos ya tiene error, propagar el error
+    if (leftType == EppType.ERROR || rightType == EppType.ERROR) {
+        setType(ctx, EppType.ERROR);
+        return "";  // No genera mas errores ni codigo
+    }
+
+    // 2. Continuar con verificaciones solo si no hay errores previos
+    // ...
+}
+\end{lstlisting}
+
+Este patrón se repite en todos los métodos visitor que combinan subexpresiones.
+
+\subsubsection{Ejemplo completo: error sin cascada}
+
+Consideremos el siguiente código E++ con múltiples errores potenciales:
+
+\begin{lstlisting}[language=Java]
+asignar x = y + 5;P      // y no declarada
+asignar z = x * 2;P      // x depende de y (con error)
+mostrar z;P              // z depende de x (con error)
+\end{lstlisting}
+
+\textbf{Sin mecanismo de propagación} se generarían 3 errores:
+\begin{itemize}
+    \item Error en línea 1: \texttt{y} no declarada
+    \item Error en línea 2: \texttt{x} tiene tipo ERROR, no se puede multiplicar
+    \item Error en línea 3: \texttt{z} tiene tipo ERROR, no se puede mostrar
+\end{itemize}
+
+\textbf{Con el mecanismo de propagación} se genera solo 1 error:
+\begin{itemize}
+    \item Error en línea 1: \texttt{y} no declarada
+    \item Línea 2: Detecta que la expresión \texttt{y + 5} tiene tipo ERROR, asigna ERROR a \texttt{x} sin reportar error adicional
+    \item Línea 3: Detecta que \texttt{x * 2} tiene tipo ERROR, asigna ERROR a \texttt{z} sin reportar error adicional
+    \item Línea 4: Detecta que \texttt{z} tiene tipo ERROR, no reporta error adicional
+\end{itemize}
+
+\subsubsection{Verificación en declaraciones}
+
+Las declaraciones verifican explícitamente si la expresión de inicialización tiene error:
+
+\begin{lstlisting}[style=JavaStyle]
+@Override
+public String visitDeclaracion_simple(...) {
+    String code = visit(ctx.asignacion_valor().expresion());
+    EppType exprType = getType(ctx.asignacion_valor().expresion());
+
+    // No realizar nada si ha dado error en un hijo
+    if (exprType == EppType.ERROR) {
+        setType(ctx, EppType.ERROR);
+        return "";  // Propaga el error sin reportar uno nuevo
+    }
+
+    // Continuar solo si no hay errores
+    // ...
+}
+\end{lstlisting}
+
+\subsubsection{Verificación en comparaciones}
+
+Las comparaciones también implementan este patrón:
+
+\begin{lstlisting}[style=JavaStyle]
+@Override
+public String visitComparacion(...) {
+    EppType leftType = getType(ctx.left);
+    EppType rightType = getType(ctx.right);
+
+    if (leftType == EppType.ERROR || rightType == EppType.ERROR) {
+        setType(ctx, EppType.ERROR);
+        return "";  // Propaga sin generar error adicional
+    }
+
+    // Verificaciones de compatibilidad solo si no hay errores previos
+    // ...
+}
+\end{lstlisting}
+
+\subsection{Método getType con valor por defecto}
+
+El método \texttt{getType()} retorna \texttt{EppType.ERROR} para nodos no visitados o con error, simplificando las verificaciones:
+
+\begin{lstlisting}[style=JavaStyle]
+public EppType getType(ParseTree node) {
+    EppType type = this._types.get(node);
+    return type != null ? type : EppType.ERROR;
+}
+\end{lstlisting}
+
+Esto garantiza que cualquier nodo sin tipo asignado se trate como error, evitando \texttt{NullPointerException} y propagando el error automáticamente.
+
+\subsection{Formato de reporte de errores}
+
+Los errores se reportan al usuario con el siguiente formato estructurado:
+
+\begin{lstlisting}
+[Semantic Error] <Tipo de error>
+  |- Location : line <linea>, column <columna>
+  +- Details  : <mensaje descriptivo>
+\end{lstlisting}
+
+\textbf{Ejemplo real}:
+\begin{lstlisting}
+[Semantic Error] Undefined symbol
+  |- Location : line 5, column 12
+  +- Details  : The symbol 'x' is not declared
+\end{lstlisting}
+
+Este formato facilita la integración con IDEs y herramientas de análisis estático.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              TRABAJO FUTURO                   %
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Mejoras futuras}
+
+El compilador E++ implementa correctamente las características básicas del lenguaje, pero presenta varias limitaciones que pueden abordarse en trabajos posteriores. A continuación se describen las principales mejoras futuras, junto con la limitación actual que las motiva y la forma de resolverla.
+
+\section{Soporte completo para funciones}
+
+Actualmente, aunque la gramática define funciones, el compilador no genera código para ellas.  
+Esta limitación puede eliminarse implementando los métodos visitor correspondientes, gestionando marcos de pila por función, el paso de parámetros, los valores de retorno y la generación de métodos adicionales en la clase Jasmin.
+
+\section{Cálculo preciso del uso de la pila}
+
+El compilador utiliza un valor fijo para \texttt{.limit stack}, lo que no es correcto en general.  
+Esta limitación puede resolverse mediante un análisis estático que calcule la profundidad máxima de la pila durante la evaluación de expresiones y el uso de instrucciones que la manipulan.
+
+\section{Generación completa de clases Jasmin}
+
+El código generado consiste únicamente en fragmentos de instrucciones y no en una clase Jasmin completa.  
+Como mejora futura, el compilador debería generar directamente la estructura completa de la clase (cabecera, método \texttt{main}, límites de pila y variables locales) desde el \textit{SemanticVisitor}.
+
+\section{Optimizaciones adicionales}
+
+Aunque ya se implementan algunas optimizaciones, el compilador puede mejorarse incorporando técnicas como evaluación de expresiones constantes, eliminación de código muerto, simplificación de saltos redundantes y el cálculo preciso de \texttt{.limit stack}.
+
+\section{Extensión del sistema de tipos}
+
+El sistema de tipos actual es limitado y no soporta estructuras más complejas.  
+Esta limitación puede eliminarse añadiendo soporte para arrays, tipos definidos por el usuario y comprobaciones de tipo en tiempo de ejecución cuando sea necesario.
+
+\section{Integración con herramientas externas}
+
+El proceso de compilación no está automatizado hasta la ejecución final.  
+Como mejora futura, el compilador podría integrarse con el ensamblador Jasmin, la JVM y herramientas de depuración para generar, ejecutar y analizar directamente el bytecode producido.
+
+\section{Separación de responsabilidades en el compilador}
+
+Actualmente, un único \textit{visitor} se encarga tanto del análisis semántico como de la generación de código.  
+Como mejora futura, el compilador podría dividirse en dos visitors independientes: uno dedicado exclusivamente al análisis semántico y la comprobación de tipos, y otro responsable de la generación de código Jasmin.
+
+Esta separación permitiría una arquitectura más modular, facilitaría el mantenimiento del compilador y simplificaría la incorporación de nuevas optimizaciones o extensiones del lenguaje.
+
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %                              USO DE IA GENERATIVA                            %

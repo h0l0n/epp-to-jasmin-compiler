@@ -1,0 +1,30 @@
+# Test de promoción de tipos (type coercion)
+
+# INT + INT = INT
+asignar a = 5 + 3;P
+mostrar a;P  # Debería mostrar 8
+
+# FLOAT + FLOAT = FLOAT
+asignar b = 2.5 + 1.5;P
+mostrar b;P  # Debería mostrar 4.0
+
+# INT + FLOAT = FLOAT (promover INT a FLOAT)
+asignar c = 5 + 2.5;P
+mostrar c;P  # Debería mostrar 7.5
+
+# FLOAT + INT = FLOAT (promover INT a FLOAT)
+asignar d = 3.5 + 2;P
+mostrar d;P  # Debería mostrar 5.5
+
+# Operaciones más complejas con promoción
+asignar e = 10 * 2.5;P
+mostrar e;P  # Debería mostrar 25.0
+
+asignar f = 7.5 / 2;P
+mostrar f;P  # Debería mostrar 3.75
+
+# Esto debería dar ERROR: no se pueden sumar strings
+# asignar g = "hola" + "mundo";P
+
+# Esto debería dar ERROR: no se pueden sumar booleanos
+# asignar h = verdadero + falso;P

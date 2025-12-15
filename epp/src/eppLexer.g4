@@ -51,7 +51,7 @@ ID: [A-Za-z_][A-Za-z0-9_]*; // variable o constante
 
 HEXADECIMAL: '0x' [0-9]+;
 
-FLOTANTE: '.' FRACCION | [1-9][0-9]* '.' FRACCION;
+FLOTANTE: '.' FRACCION | [1-9][0-9]* '.' FRACCION?;
 
 fragment FRACCION: [0-9]* [1-9];
 

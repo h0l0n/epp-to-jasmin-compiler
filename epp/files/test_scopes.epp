@@ -1,0 +1,40 @@
+# Test de scopes (ámbitos de variables)
+
+# Variable global
+asignar x = 10;P
+mostrar x;P
+
+# Bloque if - nueva variable local y
+5 == 5 ??? si ->
+    asignar y = 20;P
+    mostrar y;P
+
+    # Variable x también es visible aquí (scope externo)
+    mostrar x;P
+terminar
+
+# Bloque while - variable z solo visible dentro
+1 < 2 ??? mientras ->
+    asignar z = 30;P
+    mostrar z;P
+
+    # Romper el loop inmediatamente para evitar bucle infinito
+    asignar temp = 5;P
+terminar
+
+# Test de shadowing (variable con mismo nombre en scope interno)
+si 1 == 1 ??? si ->
+    asignar x = 999;P  # Esta es una NUEVA variable x local, no modifica la global
+    mostrar x;P        # Debería mostrar 999
+terminar
+
+mostrar x;P  # Debería mostrar 10 (la x global no fue modificada)
+
+# Test de bucle for - variable i solo visible dentro del for
+para (asignar i = 0, i < 3, i = i + 1) ->
+    mostrar i;P
+terminar
+
+# Después del for, i ya no debería estar disponible
+# Si descomentamos la siguiente línea, debería dar error de símbolo no definido:
+# mostrar i;P

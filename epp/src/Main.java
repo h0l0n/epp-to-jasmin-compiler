@@ -11,34 +11,40 @@ import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.tree.ParseTree;
 
 public class Main {
+    private static final String RESET = "\u001B[0m";
+    private static final String RED = "\u001B[31m";
+
     public static void main(String[] args) {
+
         String fileName = null;
         String destName = "defaultJson.txt";
 
         if (args.length == 0) {
-            fileName = args[0];
-        } else if (args.length >= 1) {
-            fileName = args[0];
+            System.out.println("Usage: java Main <inputFile> [outputFile]");
+            return;
+        }
+
+        fileName = args[0];
+
+        if (args.length >= 2) {
             destName = args[1];
         }
 
-        if (fileName != null) {
-            try {
-                EppSemanticResult result = compile(fileName);
-                if (result.errores().isEmpty()) {
-                    System.out.println(result.code());
-                } else {
-                    result.errores()
-                            .stream()
-                            .forEach(error -> System.out.println(formatError(error)));
-                }
-            } catch (NoSuchFileException e) {
-                System.out.println("\nFile not found\n");
-            } catch (IOException e) {
-                e.printStackTrace();
-            } catch (InvalidPathException e) {
-                e.printStackTrace();
+        try {
+            EppSemanticResult result = compile(fileName);
+            if (result.errores().isEmpty()) {
+                Path destPath = Path.of(destName);
+                createJasminFile(result.code(), destPath, result.maxLocalSlots());
+            } else {
+                result.errores()
+                        .forEach(error -> System.out.println(formatError(error)));
             }
+        } catch (NoSuchFileException e) {
+            System.out.println("\nFile not found\n");
+        } catch (IOException e) {
+            e.printStackTrace();
+        } catch (InvalidPathException e) {
+            e.printStackTrace();
         }
     }
 
@@ -48,17 +54,40 @@ public class Main {
         eppParser parser = new eppParser(new CommonTokenStream(lexer));
 
         ParseTree tree = parser.programa();
-        SemanticVisitor myVisitor = new SemanticVisitor(input, new SymbolTable());
-        String code = myVisitor.visit(tree);
-
-        System.out.println(myVisitor.getSymbolTable().toString()); // !
-
-        return new EppSemanticResult(code, myVisitor.getErrors());
+        SemanticVisitor visitor = new SemanticVisitor(new SymbolTable());
+        return new EppSemanticResult(visitor.visit(tree), visitor.getErrors(), visitor.getMaxLocalSlots());
     }
 
-    public static void createJasminFile(String content, Path destination) {
+    public static void createJasminFile(String content, Path destination, int maxLocalSlots) {
         try {
-            Files.writeString(destination, content, StandardCharsets.UTF_8);
+            // Nombre de la clase = nombre del archivo sin extensión
+            String fileName = destination.getFileName().toString();
+            String className = fileName.endsWith(".j")
+                    ? fileName.substring(0, fileName.length() - 2)
+                    : fileName;
+
+            String jasminCode = """
+                    .class public %s
+                    .super java/lang/Object
+
+                    .method public <init>()V
+                        aload_0
+                        invokespecial java/lang/Object/<init>()V
+                        return
+                    .end method
+
+                    .method public static main([Ljava/lang/String;)V
+                        .limit stack 64
+                        .limit locals %d
+
+                    %s
+
+                        return
+                    .end method
+                    """.formatted(className, maxLocalSlots, content);
+
+            Files.writeString(destination, jasminCode, StandardCharsets.UTF_8);
+
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -66,25 +95,39 @@ public class Main {
 
     private static String formatError(EppSemanticError error) {
         return switch (error) {
-            case LiteralTypeError err -> formatLabeledError("Literal type error", err);
-            case SymbolRedeclarationError err -> formatLabeledError("Symbol redeclaration", err);
-            case UndefinedSymbolError err -> formatLabeledError("Undefined symbol", err);
-            case SymbolTypeError err -> formatLabeledError("Symbol type mismatch", err);
-            case IncompatibleTypesError err -> formatLabeledError("Incompatbile types error", err);
-            case OperationTypeError err -> formatLabeledError("Operation Error types mismatch", err);
+            case LiteralTypeError err ->
+                formatSemanticError("Literal type error", err);
+
+            case SymbolRedeclarationError err ->
+                formatSemanticError("Symbol redeclaration", err);
+
+            case UndefinedSymbolError err ->
+                formatSemanticError("Undefined symbol", err);
+
+            case IncompatibleTypesError err ->
+                formatSemanticError("Incompatible types", err);
+
+            case OperationTypeError err ->
+                formatSemanticError("Invalid operation", err);
         };
     }
 
-    /**
-     * Formatea un error con una etiqueta y la información de posición.
-     */
-    private static String formatLabeledError(String label, EppSemanticError error) {
-        return String.format(
-                "line %d, col %d: [%s] %s",
+    private static String formatSemanticError(String label, EppSemanticError error) {
+        String header = addStringColor("[Semantic Error]", RED);
+        return String.format("""
+                %s %s
+                  ├─ Location : line %d, column %d
+                  └─ Details  : %s
+                """,
+                header,
+                label,
                 error.line(),
                 error.col(),
-                label,
                 error.message());
+    }
+
+    private static String addStringColor(String text, String color) {
+        return "%s%s%s".formatted(color, text, RESET);
     }
 
 }

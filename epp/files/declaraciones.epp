@@ -23,7 +23,7 @@ asignar multFlotante = 5.2 * 6.4 ;P
 asignar divFlotante = 5.2 / 6.4 ;P 
 
 # (pendiente de implementar concatenación de cadenas)
-asignar sumaCadena = "Hola " + "mundo" ;P 
+# asignar sumaCadena = "Hola " + "mundo" ;P 
 
 # Asignaciones a partir de expresiones con literales (mismo tipo)
 entero = 3 + 4 ;P

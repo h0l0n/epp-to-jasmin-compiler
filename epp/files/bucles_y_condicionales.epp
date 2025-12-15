@@ -1,0 +1,152 @@
+# ============================================================
+# TEST SUITE: BUClES + CONDICIONALES + IMPRESION DE EXPRESIONES
+# Reglas que se respetan:
+#   - Las condiciones de si/mientras/para SIEMPRE son comparaciones
+#   - NO se hace "mostrar" de comparaciones (solo IDs, literales, aritmética)
+#   - Se imprime int / float / string
+# ============================================================
+
+
+# ----------------------------
+# [0] CABECERA
+# ----------------------------
+mostrar "===== START TEST SUITE =====" ;P
+
+
+# ----------------------------
+# [1] SETUP: variables base
+# ----------------------------
+mostrar "\n--- [1] SETUP ---" ;P
+asignar a = 5 ;P
+asignar b = 3 ;P
+mostrar "a,b inicializados" ;P
+mostrar a ;P
+mostrar b ;P
+
+
+# ----------------------------
+# [2] IF SIMPLE (sin else)
+# ----------------------------
+mostrar "\n--- [2] IF SIMPLE (a > b) ---" ;P
+a > b ??? si ->
+    mostrar "(a > b) == true" ;P
+    mostrar a ;P
+    mostrar b ;P
+terminar
+
+
+# ----------------------------
+# [3] IF CON ELSE
+# ----------------------------
+mostrar "\n--- [3] IF-ELSE (a < b) ---" ;P
+a < b ??? si ->
+    mostrar "THEN (NO deberia salir)" ;P
+    mostrar a ;P
+terminar
+no ->
+    mostrar "ELSE (deberia salir)" ;P
+    mostrar b ;P
+terminar
+
+
+# ----------------------------
+# [4] IF ANIDADO
+# ----------------------------
+mostrar "\n--- [4] NESTED IF ---" ;P
+a > b ??? si ->
+    mostrar "Primer IF OK" ;P
+    b < a ??? si ->
+        mostrar "Segundo IF OK" ;P
+    terminar
+terminar
+
+
+# ----------------------------
+# [5] WHILE SIMPLE: 3 iteraciones
+# ----------------------------
+mostrar "\n--- [5] WHILE (3 iteraciones) ---" ;P
+asignar i = 0 ;P
+i < 3 ??? mientras ->
+    mostrar "WHILE tick (i):" ;P
+    mostrar i ;P
+    mostrar i + 10 ;P
+    i = i + 1 ;P
+terminar
+mostrar "WHILE terminado" ;P
+
+
+# ----------------------------
+# [6] WHILE con IF dentro (par/impar)
+# ----------------------------
+mostrar "\n--- [6] WHILE + IF (even/odd) ---" ;P
+asignar j = 0 ;P
+j < 6 ??? mientras ->
+    (j / 2) * 2 == j ??? si ->
+        mostrar "EVEN j:" ;P
+        mostrar j ;P
+    terminar
+    no ->
+        mostrar "ODD j:" ;P
+        mostrar j ;P
+    terminar
+
+    j = j + 1 ;P
+terminar
+mostrar "WHILE even/odd terminado" ;P
+
+
+# ----------------------------
+# [7] FOR SIMPLE: 4 iteraciones
+# ----------------------------
+mostrar "\n--- [7] FOR (k=0..3) ---" ;P
+para ( asignar k = 0 , k < 4 , k = k + 1 ) ->
+    mostrar "FOR tick (k):" ;P
+    mostrar k ;P
+    mostrar k * 10 ;P
+terminar
+mostrar "FOR terminado" ;P
+
+
+# ----------------------------
+# [8] FOR con IF dentro
+# ----------------------------
+mostrar "\n--- [8] FOR + IF (m==2) ---" ;P
+para ( asignar m = 0 , m < 5 , m = m + 1 ) ->
+    mostrar "m:" ;P
+    mostrar m ;P
+
+    m == 2 ??? si ->
+        mostrar "m==2 (rama THEN), m+100:" ;P
+    terminar
+    no ->
+        mostrar "m!=2 (rama ELSE), m+1:" ;P
+    terminar
+terminar
+mostrar "FOR+IF terminado" ;P
+
+
+# ----------------------------
+# [9] IF con WHILE dentro
+# ----------------------------
+mostrar "\n--- [9] IF + WHILE ---" ;P
+asignar t = 0 ;P
+t == 0 ??? si ->
+    mostrar "Dentro del IF (t==0)" ;P
+    t < 3 ??? mientras ->
+        mostrar "tick t:" ;P
+        mostrar t ;P
+        mostrar t * 3 ;P
+        t = t + 1 ;P
+    terminar
+terminar
+no ->
+    mostrar "ELSE inesperado (no deberia salir)" ;P
+    mostrar t ;P
+terminar
+mostrar "IF+WHILE terminado" ;P
+
+
+# ----------------------------
+# [FIN]
+# ----------------------------
+mostrar "\n===== END TEST SUITE =====" ;P

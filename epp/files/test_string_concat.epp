@@ -1,0 +1,51 @@
+# Test completo de concatenación de strings
+
+# 1. STRING + STRING
+asignar msg1 = "Hola" + "Mundo";P
+mostrar msg1;P  # Debería mostrar: HolaMundo
+
+# 2. STRING + INT
+asignar msg2 = "Edad: " + 25;P
+mostrar msg2;P  # Debería mostrar: Edad: 25
+
+# 3. INT + STRING
+asignar msg3 = 100 + " puntos";P
+mostrar msg3;P  # Debería mostrar: 100 puntos
+
+# 4. STRING + FLOAT
+asignar msg4 = "Pi es: " + 3.14;P
+mostrar msg4;P  # Debería mostrar: Pi es: 3.14
+
+# 5. FLOAT + STRING
+asignar msg5 = 2.5 + " kilómetros";P
+mostrar msg5;P  # Debería mostrar: 2.5 kilómetros
+
+# 6. STRING + BOOL
+asignar msg6 = "Resultado: " + verdadero;P
+mostrar msg6;P  # Debería mostrar: Resultado: true
+
+# 7. BOOL + STRING
+asignar msg7 = falso + " es el valor";P
+mostrar msg7;P  # Debería mostrar: false es el valor
+
+# 8. Concatenaciones múltiples
+asignar info = "Nombre: " + "Juan";P
+asignar edad_info = info + ", Edad: ";P
+mostrar edad_info;P
+
+# 9. Operaciones numéricas normales (NO concatenación)
+asignar suma = 5 + 3;P
+mostrar suma;P  # Debería mostrar: 8 (INT)
+
+asignar suma_float = 2.5 + 1.5;P
+mostrar suma_float;P  # Debería mostrar: 4.0 (FLOAT)
+
+# 10. Casos de error (descomentar para probar)
+# Esto debería dar ERROR: no se puede restar strings
+# asignar error1 = "Hola" - "Mundo";P
+
+# Esto debería dar ERROR: no se puede multiplicar string
+# asignar error2 = "Test" * 5;P
+
+# Esto debería dar ERROR: no se puede dividir strings
+# asignar error3 = "A" / "B";P

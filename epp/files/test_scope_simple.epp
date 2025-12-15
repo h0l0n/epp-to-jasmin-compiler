@@ -1,0 +1,17 @@
+# Test simple de scopes
+
+# Variable global
+asignar x = 10;P
+
+# Bloque if con variable local
+1 == 1 ??? si ->
+    asignar x = 20 ;P
+    asignar y = 25 ;P
+    mostrar x;P
+    mostrar y;P
+terminar
+
+mostrar x;P
+
+# Esto debería dar ERROR: y no está definida fuera del bloque if
+mostrar y;P

@@ -32,7 +32,7 @@ if ($build) {
 }
 
 Write-Host "Ejecutando $mainClass desde $modulo" -ForegroundColor Yellow
-java -cp ".;$antlr;$sourcePath" $mainClass "$modulo\files\$fileName" "$modulo\files\$destName"
+java -cp ".;$antlr;$sourcePath" $mainClass "$modulo\files\$fileName" "$modulo\files\jasmin\$destName"
 
 if ($?) {
     Write-Host "Ejecucion correcta" -ForegroundColor Green

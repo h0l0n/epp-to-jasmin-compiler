@@ -1,0 +1,48 @@
+# Test de reutilización de slots de variables locales
+
+# Variables globales (slots 0 y 1)
+asignar global1 = 100;P
+asignar global2 = 200;P
+
+# Primer bloque: crea variables temporales
+1 == 1 ??? si ->
+    asignar temp1 = 10;P  # slot 2
+    asignar temp2 = 20;P  # slot 3
+    mostrar temp1;P
+    mostrar temp2;P
+terminar
+# Al salir: slots 2 y 3 se liberan
+
+# Segundo bloque: debería REUTILIZAR slots 2 y 3
+1 == 1 ??? si ->
+    asignar temp3 = 30;P  # debería usar slot 2 (reutilizado)
+    asignar temp4 = 40;P  # debería usar slot 3 (reutilizado)
+    mostrar temp3;P
+    mostrar temp4;P
+terminar
+
+# Tercer bloque: también debería reutilizar
+1 == 1 ??? si ->
+    asignar temp5 = 50;P  # debería usar slot 2 (reutilizado)
+    asignar temp6 = 60;P  # debería usar slot 3 (reutilizado)
+    asignar temp7 = 70;P  # debería usar slot 5
+    mostrar temp5;P
+    mostrar temp6;P
+    mostrar temp7;P
+terminar
+
+# Bucle for: la variable i debería reutilizar slot 2
+para (asignar i = 0, i < 3, i = i + 1) ->
+    mostrar i;P  # i debería estar en slot 2
+terminar
+
+# Después del for, i ya no existe
+# Otro bloque debería poder usar slot 2 otra vez
+1 == 1 ??? si ->
+    asignar final = 999;P  # debería usar slot 2
+    mostrar final;P
+terminar
+
+# Las variables globales siguen existiendo
+mostrar global1;P
+mostrar global2;P

@@ -1,0 +1,14 @@
+# Test de shadowing (variable con mismo nombre en scope diferente)
+
+# Variable global x
+asignar x = 10;P
+mostrar x;P  # Muestra 10
+
+# Bloque if con nueva variable x local (shadowing)
+1 == 1 ??? si ->
+    asignar x = 999;P  # Esta es una NUEVA x local, no modifica la global
+    mostrar x;P        # Muestra 999
+terminar
+
+# La x global debería seguir siendo 10
+mostrar x;P  # Muestra 10

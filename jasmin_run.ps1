@@ -1,13 +1,14 @@
 param(
     [Parameter(Mandatory = $true)]
-    [string]$file
+    [string]$file,
+
+    # Carpeta donde están los .j
+    [Parameter(Mandatory = $false)]
+    [string]$jasminDir = "jasmin"
 )
 
 # JAR de Jasmin (ruta fija)
 $jasminJar = "lib\jasmin.jar"
-
-# Carpeta donde están los .j
-$jasminDir = "jasmin"
 
 # Construye la ruta al fichero .j
 $sourceFile = Join-Path $jasminDir $file

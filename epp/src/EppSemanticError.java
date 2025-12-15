@@ -3,7 +3,6 @@ public sealed interface EppSemanticError
         permits
         SymbolRedeclarationError,
         UndefinedSymbolError,
-        SymbolTypeError,
         LiteralTypeError,
         IncompatibleTypesError,
         OperationTypeError {

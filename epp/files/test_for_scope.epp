@@ -1,0 +1,9 @@
+# Test de scope en bucle for
+
+# Variable i en el bucle for solo debe existir dentro del for
+para (asignar i = 0, i < 3, i = i + 1) ->
+    mostrar i;P
+terminar
+
+# Esto debería dar ERROR: i no está definida fuera del for
+mostrar i;P

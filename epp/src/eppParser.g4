@@ -32,21 +32,19 @@ sentencia: asignacion_valor | devolver | funcion | impresion;
 
 declaracion_simple: ASIGNAR asignacion_valor;
 
-declaracion_funcion: ASIGNAR asignacion_funcion;
+declaracion_funcion: ASIGNAR asignacion_funcion; // !
 
 asignacion_valor: ID IGUAL_ASIG expresion;
 
-asignacion_funcion:
+asignacion_funcion: // !
 	ID PAR_IZQ (expresion (COMMA expresion)*)? PAR_DER bloque;
 
-condicional: (comparacion | BOOLEANO) MARCA_COND SI bloque (
-		NO bloque
-	)?;
+condicional: comparacion MARCA_COND SI bloque (NO bloque)?;
 
-mientras: (comparacion | BOOLEANO) MARCA_COND MIENTRAS bloque;
+mientras: comparacion MARCA_COND MIENTRAS bloque;
 
 para:
-	PARA PAR_IZQ declaracion_simple COMMA comparacion COMMA expresion PAR_DER bloque;
+	PARA PAR_IZQ declaracion_simple COMMA comparacion COMMA asignacion_valor PAR_DER bloque;
 
 // ------------- ACCIONES -----------------
 
