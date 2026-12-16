@@ -1,9 +1,11 @@
 {
   "java.project.referencedLibraries": [
-    "lib\\antlr4-4.13.2-complete.jar"
+    "lib/antlr4-4.13.2-complete.jar"
   ],
   "java.project.sourcePaths": [
-    "csv\\src",
-    "epp\\src"
+    "csv/src",
+    "epp/src",
+    "build/csv/gen",
+    "build/epp/gen"
   ]
 }

@@ -1743,9 +1743,9 @@ Los conceptos clave son:
 
 En métodos estáticos:
 \begin{itemize}
-  \item Parámetro 0 → Slot 0
-  \item Parámetro 1 → Slot 1
-  \item Parámetro n → Slot n
+  \item Parámetro 0 $\rightarrow$ Slot 0
+  \item Parámetro 1 $\rightarrow$ Slot 1
+  \item Parámetro n $\rightarrow$ Slot n
 \end{itemize}
 
 En métodos de instancia (no estáticos), el slot 0 se reserva para \texttt{this}, y los parámetros comienzan en el slot 1.
@@ -2859,10 +2859,10 @@ Ambos métodos generan código Jasmin idéntico para almacenar el valor:
 
 El método auxiliar \texttt{getCharType()} convierte el tipo E++ al prefijo Jasmin apropiado:
 \begin{itemize}
-    \item \texttt{INT} → \texttt{i} → \texttt{istore}
-    \item \texttt{FLOAT} → \texttt{f} → \texttt{fstore}
-    \item \texttt{BOOL} → \texttt{i} → \texttt{istore} (los booleanos se representan como enteros)
-    \item \texttt{STRING} → \texttt{a} → \texttt{astore} (referencias a objetos)
+    \item \texttt{INT} $\rightarrow$ \texttt{i} $\rightarrow$ \texttt{istore}
+    \item \texttt{FLOAT} $\rightarrow$ \texttt{f} $\rightarrow$ \texttt{fstore}
+    \item \texttt{BOOL} $\rightarrow$ \texttt{i} $\rightarrow$ \texttt{istore} (los booleanos se representan como enteros)
+    \item \texttt{STRING} $\rightarrow$ \texttt{a} $\rightarrow$ \texttt{astore} (referencias a objetos)
 \end{itemize}
 
 \section{Sistema de errores semánticos}

@@ -1,0 +1,29 @@
+# Build output
+build/
+*.class
+
+# ANTLR output (regenerated from the .g4 grammars)
+.antlr/
+*.interp
+*.tokens
+csv/src/csvLexer.java
+csv/src/csvParser.java
+csv/src/csvVisitor.java
+csv/src/csvBaseVisitor.java
+epp/src/eppLexer.java
+epp/src/eppParser.java
+epp/src/eppParserVisitor.java
+epp/src/eppParserBaseVisitor.java
+
+# Default outputs of the compilers
+defaultJson.txt
+
+# LaTeX
+doc/*.aux
+doc/*.log
+doc/*.out
+doc/*.toc
+doc/*.fls
+doc/*.fdb_latexmk
+doc/*.xdv
+doc/*.synctex.gz
