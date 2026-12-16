@@ -146,3 +146,8 @@ from the file name; pass `NAME=…` if the file name is not a valid Java identif
 - The `for` update must be an assignment (`i = i + 1`). `para.epp` and `E++.txt` use the older
   `i + 1` form and do not parse.
 - `test_scopes.epp` has a syntax error (`si 1 == 1`) and an infinite `while` loop.
+
+## License
+
+[MIT](LICENSE). The jars in [`lib/`](lib) are third-party software under their own licenses:
+ANTLR 4 (BSD-3-Clause) and Jasmin 2.4.
