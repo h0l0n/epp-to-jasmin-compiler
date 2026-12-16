@@ -18,16 +18,9 @@ target machine, and finally the full E++ compiler.
 
 ## 🎬 Showcase
 
-<table width="100%">
-  <tr>
-    <th width="50%">E++ source</th>
-    <th width="50%">Compiled and run on the JVM</th>
-  </tr>
-  <tr>
-    <td>
+An E++ program that sums the first `n` numbers:
 
 ```text
-# Sum of the first n numbers
 asignar n = 5;P
 asignar total = 0;P
 
@@ -48,38 +41,28 @@ no ->
 terminar
 ```
 
-</td>
-    <td>
+Compiled to Jasmin, assembled and run on the JVM:
 
-```text
+```console
 $ make run-epp FILE=sample.epp
 total = 15
 6.0
 shadowed
 ```
 
-`total / 2.5` promotes `int` to `float` (`i2f`), `"total = " + total` becomes a `StringBuilder` chain, and the `total`
-inside the `if` is a new variable that shadows the outer one.
+- `total / 2.5` promotes the `int` to `float` (`i2f`).
+- `"total = " + total` becomes a `StringBuilder` chain.
+- The `total` declared inside the `if` is a new variable that shadows the outer one.
 
-</td>
-  </tr>
-  <tr>
-    <th>Program with errors</th>
-    <th>Compiler output (no code is generated)</th>
-  </tr>
-  <tr>
-    <td>
+When the program has errors, the compiler reports all of them with their position and generates no code:
 
-```text
+```console
+$ cat bad.epp
 asignar x = 1;P
 asignar x = "again";P
 y = x + 2;P
-```
 
-</td>
-    <td>
-
-```text
+$ make run-epp FILE=bad.epp
 [Semantic Error] Symbol redeclaration
   ├─ Location : line 2, column 0
   └─ Details  : The symbol 'x' is already declared in the current scope
@@ -87,11 +70,9 @@ y = x + 2;P
 [Semantic Error] Undefined symbol
   ├─ Location : line 3, column 0
   └─ Details  : The symbol 'y' is not declared
-```
 
-</td>
-  </tr>
-</table>
+No Jasmin code generated (see errors above).
+```
 
 ---
 
