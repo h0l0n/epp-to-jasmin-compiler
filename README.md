@@ -131,7 +131,7 @@ from the file name; pass `NAME=…` if the file name is not a valid Java identif
 |---|---|
 | `bucles_y_condicionales.epp`, `declaraciones.epp`, `test_shadowing.epp`, `test_slot_reuse.epp`, `test_string_concat.epp`, `test_type_coercion.epp` | Compile and run |
 | `fallos_declaraciones.epp`, `test_scope_simple.epp`, `test_for_scope.epp` | Semantic errors on purpose (redeclarations, variables used outside their scope) |
-| `*.e++` | Syntax samples from an earlier stage of the course: they use undeclared variables, so they stop at the semantic check |
+| `*.e++` | Syntax samples from an earlier stage of the course: they use undeclared variables, so they stop at the semantic check (`hexadecimal.e++` stops at the parser, see below) |
 
 [`epp/files/jasmin/`](epp/files/jasmin) holds some of the generated Jasmin files, for reference.
 
@@ -143,9 +143,7 @@ from the file name; pass `NAME=…` if the file name is not a valid Java identif
 - After a **syntax error**, ANTLR reports it, but the semantic pass can then stop with a
   `NullPointerException` instead of a clean message.
 - An **empty program** generates `.limit locals 0`, which the JVM rejects.
-- The `for` update must be an assignment (`i = i + 1`). `para.epp` and `E++.txt` use the older
-  `i + 1` form and do not parse.
-- `test_scopes.epp` has a syntax error (`si 1 == 1`) and an infinite `while` loop.
+- `test_scopes.epp` is an early test with a syntax error (`si 1 == 1`) and an infinite `while` loop.
 
 ## License
 
