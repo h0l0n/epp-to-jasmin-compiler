@@ -8,7 +8,7 @@
 
 A compiler for **E++**, a small language with Spanish keywords, built with **ANTLR 4** and **Java**. It parses the source,
 type-checks it, generates **Jasmin** assembly and turns it into JVM bytecode that runs on any Java runtime. Final project of the
-*Compiladores* course (Computer Engineering, Universidad de Alcalá, 2025/26), graded with **Matrícula de Honor**, the highest
+university *Compilers* course (Computer Engineering, 2025/26), graded with **Matrícula de Honor**, the highest
 distinction.
 
 The repository is built in three stages: a CSV validator to learn semantic analysis, hand-written Jasmin programs to learn the
